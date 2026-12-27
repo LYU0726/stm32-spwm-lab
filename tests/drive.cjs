@@ -1,0 +1,619 @@
+const fs = require("node:fs"),
+  path = require("node:path"),
+  os = require("node:os"),
+  { spawn } = require("node:child_process"),
+  assert = require("node:assert/strict"),
+  { chromium } = require("playwright");
+const which = process.argv[2] || "all",
+  run = (name) => which === "all" || which === name,
+  dir = fs.mkdtempSync(path.join(os.tmpdir(), "spwm-")),
+  proof = path.resolve("../Proof", Date.now() + "-" + which);
+fs.mkdirSync(proof, { recursive: true });
+const log = (...s) => {
+  console.log(...s);
+  fs.appendFileSync(proof + "/run.txt", s.join(" ") + "\n");
+};
+let child,
+  browser,
+  ctx,
+  p,
+  url,
+  errors = [];
+async function stop() {
+  if (child && child.exitCode === null && child.signalCode === null) {
+    let done = new Promise((r) => child.once("exit", r));
+    child.kill();
+    await done;
+  }
+}
+async function start() {
+  child = spawn(process.execPath, ["server.cjs"], {
+    env: { ...process.env, PORT: "0", SPWM_HOME: dir },
+  });
+  child.stderr.on("data", (d) => log(String(d)));
+  url = await new Promise((ok, no) => {
+    child.stdout.on("data", (d) => {
+      if (/^READY /.test(d)) ok(String(d).trim().split(" ")[1]);
+    });
+    child.once("exit", () => no(Error("server did not start")));
+  });
+  let h = await (await fetch(url + "/health")).json();
+  assert.deepEqual(h, { pid: child.pid, tag: path.basename(dir), version: 1 });
+  log("doctor", url, dir, h.pid, browser.version());
+  ctx = await browser.newContext({
+    viewport: { width: 1440, height: 940 },
+    reducedMotion: "reduce",
+  });
+  await ctx.route("**/*", (r) =>
+    new URL(r.request().url()).origin === url ? r.continue() : r.abort(),
+  );
+  p = await ctx.newPage();
+  p.setDefaultTimeout(2800);
+  p.on("pageerror", (e) => errors.push(String(e)));
+  p.on("console", (m) => {
+    if (m.type() === "error") errors.push(m.text());
+  });
+  await p.goto(url);
+  await p.getByRole("heading", { name: "波形实验室", exact: true }).waitFor();
+}
+const field = (name) => p.getByLabel(name, { exact: true }),
+  button = (name) => p.getByRole("button", { name, exact: true }),
+  click = async (n) => {
+    log("click", n);
+    let nav = p
+      .getByRole("complementary")
+      .getByRole("button", { name: n, exact: true });
+    await ((await nav.count()) ? nav : button(n)).click();
+  },
+  fill = async (n, v) => {
+    log("fill", n, String(v).slice(0, 100));
+    await field(n).fill(String(v));
+  },
+  see = async (t) => {
+    await p
+      .getByText(t, { exact: false })
+      .filter({ visible: true })
+      .first()
+      .waitFor();
+    log("observed", t);
+  },
+  shot = async (name) => {
+    await p.screenshot({ path: proof + "/" + name + ".png", fullPage: true });
+    fs.writeFileSync(
+      proof + "/" + name + ".txt",
+      await p.locator("body").ariaSnapshot(),
+    );
+    assert(
+      await p.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      "horizontal overflow " + name,
+    );
+  };
+(async () => {
+  try {
+    browser = await chromium.launch({ channel: "chrome" });
+    await start();
+    await shot("start");
+    if (run("resume")) {
+      await fill("开关预测", "闭合后会亮");
+      await click("切换开关");
+      await see("高电平 · 3.3 V");
+      await see("已保存");
+      await ctx.close();
+      await stop();
+      await start();
+      assert.equal(await field("开关预测").inputValue(), "闭合后会亮");
+      await see("高电平 · 3.3 V");
+      await shot("resume");
+    }
+    if (run("pwm")) {
+      await click("波形实验室");
+      await fill("占空比 (%)", 75);
+      await see("75 μs");
+      await fill("频率 (Hz)", 12500);
+      await see("60 μs");
+      await fill("频率 (Hz)", 0);
+      await see("频率必须大于 0");
+      await fill("频率 (Hz)", 10000);
+      await fill("占空比 (%)", 63);
+      await see("63 μs");
+      await click("专业");
+      await click("占空比");
+      await click("频率");
+      await p.keyboard.press("Escape");
+      assert.equal(await field("占空比 (%)").inputValue(), "63");
+      await shot("pwm");
+      await click("计数追踪");
+      await see("10 kHz");
+      await click("下一事件");
+      await see("预装载");
+      await click("注入减半故障");
+      await see("5 kHz");
+      await click("修复计数周期");
+      await click("独立挑战");
+      await fill("高电平时间 (μs)", 63);
+      await fill("我的解释", "周期乘占空比得到高电平时间");
+      await click("提交挑战");
+      await see("计算正确");
+      await shot("challenge");
+    }
+    if (run("code")) {
+      await click("编程工坊");
+      await click("编译运行");
+      await see("返回值 100");
+      await fill("C 源码", "int run(void){return 240 / 3;}");
+      await click("编译运行");
+      await see("返回值 80");
+      await fill("C 源码", "int run(void){return ;+;}");
+      await click("编译运行");
+      await see("lesson.c:1");
+      await fill("C 源码", "int run(void){while(1){} return 0;}");
+      await click("编译运行");
+      await see("运行超时");
+      await shot("code");
+    }
+    if (run("board")) {
+      await click("接线实验台");
+      await click("检查接线");
+      await see("缺公共地");
+      await click("补齐地线");
+      await click("检查接线");
+      await see("虚拟检查通过");
+      await click("识别引脚");
+      await click("PA8");
+      await see("TIM1_CH1");
+      await shot("pins");
+      await click("采购清单");
+      await see("预算");
+      await shot("budget");
+    }
+    if (run("layout")) {
+      await click("波形实验室");
+      await click("开关与波形");
+      await click("复位");
+      for (let width of [1440, 820, 390]) {
+        await p.setViewportSize({ width, height: 900 });
+        await shot("screen" + width);
+        await field("拖动占空比").press("ArrowRight");
+        await see("51 μs");
+        await click("复位");
+      }
+      await p.setViewportSize({ width: 1440, height: 940 });
+    }
+    if (run("research")) {
+      await click("三相仿真");
+      await fill("调制比 m", 0.8);
+      await fill("相角 (°)", 90);
+      await see("90%");
+      await shot("sin");
+      await click("研究档案");
+      await click("记录仿真");
+      await see("请先写预测");
+      await fill("实验预测", "调制比增大时峰值增大");
+      await click("记录仿真");
+      await see("R001");
+      await see("已保存");
+      await p.reload();
+      await see("R001");
+      await see("实测待验证");
+      await shot("research");
+      await click("重放 R001");
+      await see("表项");
+      await shot("replay");
+    }
+    if (run("firmware")) {
+      await click("工程课程");
+      await click("18 独立联调");
+      await click("参考");
+      await see("TIM1");
+      await see("已编译");
+      await shot("firmware");
+      await click("研究档案");
+      await click("设备接入");
+      await click("载入示例批次");
+      await see("示例");
+      await shot("serial");
+    }
+    if (run("study")) {
+      await click("学习地图");
+      await fill("今天可用分钟", 30);
+      await see("30 / 30 分钟");
+      await shot("plan");
+      await p
+        .getByRole("complementary")
+        .getByRole("button", { name: "论文工作台" })
+        .click();
+      await fill("章节正文", "学".repeat(9999));
+      await see("9999 / 10000");
+      await fill("章节正文", "学".repeat(10000));
+      await see("10000 / 10000");
+      await click("答辩训练");
+      await fill("我的回答", "先检查过捕获");
+      await click("提交回答");
+      await see("为什么要复测");
+      await shot("defense");
+    }
+    if (run("backup")) {
+      await click("档案与设置");
+      await fill("学习笔记", "断电再接线");
+      let [file] = await Promise.all([
+        p.waitForEvent("download"),
+        click("导出备份"),
+      ]);
+      await file.saveAs(proof + "/backup.json");
+      await fill("学习笔记", "新笔记");
+      await field("导入备份").setInputFiles(proof + "/backup.json");
+      await click("确认恢复");
+      await see("已保存");
+      await p.reload();
+      assert.equal(await field("学习笔记").inputValue(), "断电再接线");
+      await shot("restored");
+    }
+    if (run("services")) {
+      await click("档案与设置");
+      await click("预览发送");
+      await see("没有发送");
+      await click("关闭 ×");
+      await click("开启配对");
+      await see("撤销配对");
+      let [host, key] = (await p.getByLabel("配对链接").inputValue()).split(
+        "#",
+      );
+      assert.equal(new URL(host).hostname, "127.0.0.1");
+      assert.equal((await fetch(host + "state")).status, 403);
+      let paired = await (
+        await fetch(host + "state", { headers: { "X-Pair": key } })
+      ).json();
+      assert(!("records" in paired.value));
+      await click("撤销配对");
+      await see("已撤销");
+      await assert.rejects(
+        fetch(host + "state", { headers: { "X-Pair": key } }),
+      );
+      log("revoked pairing rejected");
+      await shot("services");
+    }
+    if (run("mobile")) {
+      await ctx.close();
+      ctx = await browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+        reducedMotion: "reduce",
+      });
+      await ctx.route("**/*", (r) =>
+        new URL(r.request().url()).origin === url ? r.continue() : r.abort(),
+      );
+      p = await ctx.newPage();
+      p.on("pageerror", (e) => errors.push(String(e)));
+      p.on("console", (m) => {
+        if (m.type() === "error") errors.push(m.text());
+      });
+      p.setDefaultTimeout(3000);
+      await p.goto(url);
+      for (let width of [390, 820]) {
+        await p.setViewportSize({ width, height: 900 });
+        for (let [n, name] of [
+          "波形实验室",
+          "编程工坊",
+          "接线实验台",
+          "三相仿真",
+          "研究档案",
+          "工程课程",
+          "学习地图",
+          "论文工作台",
+          "答辩训练",
+          "档案与设置",
+        ].entries()) {
+          await button("菜单").tap();
+          await p
+            .getByRole("complementary")
+            .getByRole("button", { name, exact: true })
+            .tap();
+          await p.getByRole("heading", { name, exact: true }).waitFor();
+          await shot("touch" + width + "-" + n);
+          log("touch", width, name);
+        }
+      }
+      await p.setViewportSize({ width: 1440, height: 940 });
+    }
+    if (run("detail")) {
+      await click("学习地图");
+      assert(
+        await p
+          .getByLabel("科研基地导航")
+          .evaluate((svg) =>
+            [...svg.querySelectorAll("text")].every(
+              (t) =>
+                t.getBoundingClientRect().bottom <=
+                svg.getBoundingClientRect().bottom,
+            ),
+          ),
+        "map labels cropped",
+      );
+      await click("零基础起点");
+      await see("二进制");
+      await click("关闭 ×");
+      await p
+        .getByRole("complementary")
+        .getByRole("button", { name: "接线实验台" })
+        .click();
+      await click("虚拟接线");
+      await see("可拖动");
+      await click("识别引脚");
+      await see("引脚模型");
+      await p.getByLabel("实体结构示意").waitFor();
+      await field("分解芯片层").check();
+      await shot("board3d");
+      await click("编程工坊");
+      await click("数组与指针");
+      await click("移除回绕");
+      await see("首次越界");
+      await click("恢复回绕");
+      await see("2388 → 0");
+      await click("波形实验室");
+      await click("计数追踪");
+      await click("下一事件");
+      await p.getByLabel("计数轨迹").waitFor();
+      await shot("counter");
+    }
+    if (run("evidence")) {
+      await click("接线实验台");
+      await click("识别引脚");
+      await see("Avandalen");
+      await click("工程课程");
+      await click("09 单路 SPWM");
+      await click("逐项验收");
+      await see("20 项");
+      await see("缺少证据");
+      await click("关闭 ×");
+      await click("练习");
+      await fill("本课答案", "0");
+      await click("核对本课");
+      await see("回答正确");
+      await shot("course");
+      await click("研究档案");
+      await click("实验记录");
+      await fill("实验预测", "检验临界");
+      await click("记录仿真");
+      await click("条件矩阵");
+      let [book] = await Promise.all([
+        p.waitForEvent("download"),
+        click("导出 Excel"),
+      ]);
+      await book.saveAs(proof + "/matrix.xlsx");
+      assert(fs.statSync(proof + "/matrix.xlsx").size > 10000);
+      await click("档案与设置");
+      let [arc] = await Promise.all([
+        p.waitForEvent("download"),
+        click("导出研究档案"),
+      ]);
+      await arc.saveAs(proof + "/archive.json");
+      assert(
+        JSON.parse(fs.readFileSync(proof + "/archive.json")).研究.length >= 1,
+      );
+      await field("导入备份").setInputFiles({
+        name: "bad.json",
+        mimeType: "application/json",
+        buffer: Buffer.from("{}"),
+      });
+      await see("校验失败");
+      await shot("damaged");
+    }
+    if (run("robust")) {
+      await click("波形实验室");
+      await click("开关与波形");
+      await fill("占空比 (%)", 0);
+      await see("恒定电平");
+      await fill("占空比 (%)", 100);
+      await see("恒定电平");
+      await click("接线实验台");
+      await click("虚拟接线");
+      await click("复位案例");
+      await click("补齐地线");
+      for (let [n, t] of [
+        ["串.5V", "电平不符"],
+        ["下载.供电", "供电冲突"],
+        ["板.PA9", "复用冲突"],
+      ]) {
+        await field("起点").selectOption("板.GND");
+        await field("终点").selectOption(n);
+        await click("添加接线");
+        await click("检查接线");
+        await see(t);
+        await click("板.GND—" + n + " ×");
+      }
+      await click("档案与设置");
+      await field("画质").selectOption("低");
+      await field("主题").selectOption("深色");
+      await field("减少动态效果").check();
+      await click("应用设置");
+      await click("接线实验台");
+      await click("识别引脚");
+      await click("PB0");
+      await see("TIM3_CH3");
+      await shot("low");
+      await click("三相仿真");
+      await click("查表与死区");
+      await see("0xCD");
+      await click("频谱练习");
+      await see("有效值");
+      await shot("dft");
+      await click("论文工作台");
+      for (let i = 1; i <= 10; i++) {
+        await fill("文献题名", "测试文献" + i);
+        await fill("DOI 或完整出处", "示例" + i);
+        await field("已打开原文核对").check();
+        if (i === 1 || i === 10) await field("外文文献").check();
+        else await field("外文文献").uncheck();
+        await click("登记文献");
+        if (i === 9) await see("已核文献 9 / 10 · 已核外文 1 / 2");
+      }
+      await see("已核文献 10 / 10 · 已核外文 2 / 2");
+      await fill("文献题名", "测试文献1");
+      await fill("DOI 或完整出处", "示例1");
+      await click("登记文献");
+      await see("出处缺失或重复");
+      await shot("references");
+    }
+    if (run("archive")) {
+      await click("研究档案");
+      await click("设备接入");
+      await click("载入示例批次");
+      await click("保存示例记录");
+      await click("实验记录");
+      await see("示例");
+      await fill("实验预测", "相减");
+      await click("保存理论推导");
+      await see("理论");
+      await click("条件矩阵");
+      await click("选取 11");
+      await fill("实验预测", "会出现风险");
+      await click("记录仿真");
+      await click("重放最新");
+      await see("存在风险");
+      await see("未定");
+      await field("时窗 (μs)").selectOption("1");
+      await see("Δt");
+      await click("保存游标");
+      await see("游标已记录");
+      await shot("critical");
+      await click("档案与设置");
+      await click("快照恢复");
+      await see("实验快照");
+      await click("关闭 ×");
+      await click("选择移交材料");
+      await field("包含论文").uncheck();
+      let [file] = await Promise.all([
+        p.waitForEvent("download"),
+        click("导出所选"),
+      ]);
+      let archive = JSON.parse(fs.readFileSync(await file.path()));
+      assert(!("论文" in archive));
+      assert(archive.研究.length > 1);
+    }
+    if (run("pairing")) {
+      await click("档案与设置");
+      await fill("学习笔记", "电脑笔记");
+      await click("开启配对");
+      await see("已保存");
+      let link = await field("配对链接").inputValue();
+      let peer = await browser.newPage({
+        viewport: { width: 393, height: 860 },
+        hasTouch: true,
+      });
+      peer.setDefaultTimeout(2800);
+      peer.on("pageerror", (e) => errors.push(String(e)));
+      await peer.goto(link);
+      let remote = peer.getByLabel("学习笔记", { exact: true });
+      assert.equal(await remote.inputValue(), "电脑笔记");
+      await remote.fill("平板");
+      await remote.fill("平板笔记");
+      await peer.getByText("已保存", { exact: true }).waitFor();
+      await click("接收笔记");
+      await see("平板笔记");
+      assert.equal(await field("学习笔记").inputValue(), "电脑笔记");
+      assert.equal(await button("合入笔记").count(), 1);
+      await click("合入笔记");
+      assert.equal(await field("学习笔记").inputValue(), "电脑笔记\n平板笔记");
+      await click("撤销配对");
+      await peer.close();
+      await shot("paired");
+      await click("答辩训练");
+      await field("训练模式").selectOption("质疑");
+      await see("反例");
+      await fill("我的回答", "死区是为了防止同时导通");
+      await click("提交回答");
+      await see("12 kHz");
+      await click("重新练习");
+      await field("训练模式").selectOption("演示");
+      await see("现场操作");
+      await click("档案与设置");
+      await click("版本历史");
+      await see("版本差异");
+      await click("关闭 ×");
+    }
+    if (run("guided")) {
+      await click("编程工坊");
+      await click("比较值实训");
+      await click("参考实现");
+      await click("验证函数");
+      await see("4 / 4");
+      await shot("function");
+      await click("波形实验室");
+      await click("故障复盘");
+      await click("开始故障演练");
+      await see("5000 Hz");
+      await fill("我的假设", "计数峰值翻倍");
+      await click("复测修复");
+      await see("10000 Hz");
+      await shot("fixed");
+      await click("学习地图");
+      await click("PWM 通关清单");
+      await see("18 个环节");
+      await see("待硬件验证");
+      await click("关闭 ×");
+    }
+    if (run("accuracy")) {
+      await click("三相仿真");
+      await click("查表与死区");
+      await see("两次量化");
+      await see("0.61");
+      await field("载波 (kHz)").selectOption("10");
+      await fill("载波序号", 199);
+      await see("2388");
+      await shot("lookup");
+      await click("工程课程");
+      await click("01 点灯");
+      await click("首次烧录向导");
+      await click("先查驱动与线序");
+      await see("实物仍待验证");
+      await click("关闭 ×");
+    }
+    // journeys
+    if (run("files")) {
+      await click("研究档案");
+      await click("设备接入");
+      await click("载入示例批次");
+      let [raw] = await Promise.all([
+        p.waitForEvent("download"),
+        click("保存原始帧"),
+      ]);
+      await click("实验记录");
+      await fill("实验预测", "只用于导入复验");
+      let sample = fs
+        .readFileSync(await raw.path(), "utf8")
+        .replace("BEGIN,1,", "BEGIN,2,")
+        .replace("END,1", "END,2");
+      await field("导入 V1 帧文件").setInputFiles({
+        name: "demo.txt",
+        mimeType: "text/plain",
+        buffer: Buffer.from(sample),
+      });
+      await see("来源保留为示例");
+      await click("重放最新");
+      await click("附上当前波形");
+      await see("截图已关联");
+      await click("档案与设置");
+      let [backup] = await Promise.all([
+        p.waitForEvent("download"),
+        click("导出备份"),
+      ]);
+      let state = JSON.parse(fs.readFileSync(await backup.path())).value;
+      assert(state.figures[state.current].startsWith("data:image/png"));
+      await shot("attached");
+    }
+    assert.deepEqual(errors, []);
+    log("PASS", which);
+  } catch (e) {
+    log("FAIL", String(e), errors);
+    if (p && !p.isClosed()) await shot("failed");
+    process.exitCode = 1;
+  } finally {
+    await browser?.close();
+    await stop();
+    fs.rmSync(dir, { recursive: true, force: true });
+    log("cleanup", !fs.existsSync(dir), "proof", proof);
+  }
+})();

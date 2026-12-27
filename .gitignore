@@ -1,0 +1,6 @@
+runtime/*.exe
+*.db
+*.db-*
+node_modules/
+*.o
+Proof/
