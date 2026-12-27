@@ -589,3 +589,5 @@ aside button + button {
     animation: none !important;
   }
 }
+
+#bench [data-board]:focus-visible rect { stroke: #ffd05a; stroke-width: 4; }

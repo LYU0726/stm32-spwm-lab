@@ -108,6 +108,27 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async keyboard() {
+    await click("计数追踪");
+    await button("慢放").press("Enter");
+    await see("峰顶转向");
+    assert(
+      await button("暂停").evaluate((b) => b === document.activeElement),
+      "lost pause focus",
+    );
+    await p.keyboard.press("Space");
+    await see("慢放");
+    await click("接线实验台");
+    await click("虚拟接线");
+    const item = p.getByRole("button", { name: /移动 STM32/ });
+    const x = await item.boundingBox();
+    await item.press("ArrowRight");
+    await see("已保存");
+    await p.reload();
+    assert((await item.boundingBox()).x > x.x);
+    await shot("keyboard");
+  },
+
   async assisted() {
     await click("独立挑战");
     await click("查看提示");

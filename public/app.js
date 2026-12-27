@@ -260,8 +260,11 @@ Object.assign(actions, {
           return;
         }
         s.step++;
-        draw();
+        $("#counter").innerHTML = timerResult();
       }, 850);
+    $('[data-a="play"]').textContent = play ? "暂停" : "慢放";
+    save();
+    return false;
   },
   submit() {
     if (!valid() || s.answer === "" || s.answer == null || !s.explain?.trim())
@@ -2138,12 +2141,12 @@ function counterPlot(a, v, tick) {
   return `<svg aria-label="计数轨迹" viewBox="0 0 620 265" width="100%"><g fill="#e1eef5" font-size="14"><text x="35" y="23">ARR = ${a}</text><text x="295" y="24">峰顶</text><text x="35" y="180">0</text><text x="470" y="180">谷底更新</text><text x="40" y="258">PWM1 · 生效比较值 ${v}</text></g><path d="M35 155L305 40L575 155" fill="none" stroke="#a9c9de" stroke-width="3"/><path d="M35 ${y}H575" stroke="#ff9665" stroke-dasharray="5 5"/><path d="M35 196h${(270 * v) / a}v30H${575 - (270 * v) / a}v-30H575" fill="none" stroke="#59e9be" stroke-width="3"/><path d="M${x} 30V234" stroke="white" stroke-dasharray="4 4"/><circle cx="${x}" cy="${40 + (115 * Math.abs(305 - x)) / 270}" r="6" fill="#ff8758"/></svg>`;
 }
 function bench() {
-  let pos = s.positions || [
+  let pos = (s.positions ??= [
     [325, 115],
     [95, 52],
     [95, 184],
-  ];
-  return `<div class="scope" style="padding:8px"><small style="color:white">可拖动器材 · 绿线为已接，红虚线为缺少</small><svg id="bench" viewBox="0 0 460 245" width="100%" style="touch-action:none">${needs
+  ]);
+  return `<div class="scope" style="padding:8px"><small style="color:white">可拖动器材，也可用 Tab 选中后按方向键移动 · 绿线为已接，红虚线为缺少</small><svg id="bench" viewBox="0 0 460 245" width="100%" style="touch-action:none">${needs
     .map((v, i) => {
       let [x, y] = pos[[1, 2, 1, 1, 2, 2, 0, 0][i]],
         a = pos[0][0],
@@ -2152,29 +2155,43 @@ function bench() {
     })
     .join(
       "",
-    )}${pos.map(([x, y], i) => `<g data-board="${i}" transform="translate(${x} ${y})" style="cursor:move"><rect x="-64" y="-40" width="128" height="80" rx="5" fill="${["#13628d", "#28705e", "#414d62"][i]}" stroke="#7999b0"/><path d="M-56 -32H56M-56 32H56" stroke="#fdd48e" stroke-width="6" stroke-dasharray="5 6"/><text fill="white" font-size="15" text-anchor="middle" y="5">${["STM32", "USB · TTL", "SWD 下载器"][i]}</text></g>`).join("")}</svg></div>`;
+    )}${pos.map(([x, y], i) => `<g tabindex="0" role="button" aria-label="移动 ${["STM32", "USB · TTL", "SWD 下载器"][i]}，使用方向键" data-board="${i}" transform="translate(${x} ${y})" style="cursor:move"><rect x="-64" y="-40" width="128" height="80" rx="5" fill="${["#13628d", "#28705e", "#414d62"][i]}" stroke="#7999b0"/><path d="M-56 -32H56M-56 32H56" stroke="#fdd48e" stroke-width="6" stroke-dasharray="5 6"/><text fill="white" font-size="15" text-anchor="middle" y="5">${["STM32", "USB · TTL", "SWD 下载器"][i]}</text></g>`).join("")}</svg></div>`;
 }
 let moving;
 document.addEventListener("pointerdown", (e) => {
   let g = e.target.closest("[data-board]");
   if (!g) return;
   moving = Number(g.dataset.board);
-  s.positions ??= [
-    [325, 115],
-    [95, 52],
-    [95, 184],
-  ];
 });
 document.addEventListener("pointermove", (e) => {
   if (moving == null || !$("#bench")) return;
   let p = new DOMPoint(e.clientX, e.clientY).matrixTransform(
     $("#bench").getScreenCTM().inverse(),
   );
-  s.positions[moving] = [
+  moveInstrument(moving, p);
+});
+function moveInstrument(index, p) {
+  s.positions[index] = [
     Math.min(380, Math.max(66, p.x)),
     Math.min(200, Math.max(45, p.y)),
   ];
   $("#benchBox").innerHTML = bench();
+}
+document.addEventListener("keydown", (e) => {
+  const item = e.target.closest("[data-board]");
+  const offset = {
+    ArrowLeft: [-8, 0],
+    ArrowRight: [8, 0],
+    ArrowUp: [0, -8],
+    ArrowDown: [0, 8],
+  }[e.key];
+  if (!item || !offset) return;
+  e.preventDefault();
+  const i = Number(item.dataset.board),
+    [x, y] = s.positions[i];
+  moveInstrument(i, { x: x + offset[0], y: y + offset[1] });
+  $('[data-board="' + i + '"]').focus();
+  save();
 });
 document.addEventListener("pointerup", () => {
   if (moving != null) {
