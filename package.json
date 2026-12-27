@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node server.cjs",
     "build": "node firmware/build.cjs",
-    "test": "node --test tests/math.mjs tests/boundary.mjs tests/serial.mjs tests/timing.mjs tests/evidence.mjs tests/services.cjs tests/runner.cjs && node tests/firmware.cjs && node tests/firmware-model.cjs && node tests/drive.cjs all",
+    "test": "node --test tests/math.mjs tests/boundary.mjs tests/serial.mjs tests/timing.mjs tests/navigation.mjs tests/evidence.mjs tests/services.cjs tests/runner.cjs && node tests/firmware.cjs && node tests/firmware-model.cjs && node tests/drive.cjs all",
     "ci": "npm test"
   },
   "devDependencies": {

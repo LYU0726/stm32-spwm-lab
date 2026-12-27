@@ -1,4 +1,14 @@
 import {
+  pages,
+  pageById,
+  locate,
+  checks,
+  milestones,
+  routes,
+  learningPlan,
+  validLocation,
+} from "./navigation.mjs";
+import {
   append,
   receive,
   qualifies,
@@ -85,21 +95,27 @@ const btn = (a, t, cls = "", attrs = "") =>
     `<button type="button" class="${cls}" data-a="${esc(a)}" ${attrs}>${t}</button>`,
   input = (k, t, attr = "") =>
     `<label>${t}<input aria-label="${t}" data-k="${k}" value="${esc(s[k])}" ${attr}></label>`;
-const nav = [
-  ["波形实验室", "activity"],
-  ["编程工坊", "square-code"],
-  ["接线实验台", "cable"],
-  ["三相仿真", "chart-spline"],
-  ["研究档案", "flask-conical"],
-  ["工程课程", "cpu"],
-  ["学习地图", "map"],
-  ["论文工作台", "book-open-text"],
-  ["答辩训练", "messages-square"],
-  ["档案与设置", "settings-2"] /*nav*/,
-];
+const render = {
+  wave,
+  program,
+  board,
+  sim,
+  research,
+  course,
+  study,
+  thesis,
+  defense,
+  settings,
+};
+const titleOf = (key) => pageById[locate(key).page].title;
 const actions = {
   toggle() {
     s.on = !s.on;
+  },
+  open(target) {
+    $("dialog").close();
+    Object.assign(s, locate(target));
+    actions.go(s.page);
   },
   go(i) {
     $("aside").classList.remove("open");
@@ -110,18 +126,6 @@ const actions = {
 function lamp() {
   return `<h2>开关与电平</h2>${input("guess", "开关预测", 'placeholder="闭合开关，会发生什么？"')}${btn("toggle", "切换开关")}<p>${s.on ? "高电平 · 3.3 V" : "低电平 · 0 V"}</p>`;
 }
-const pages = [
-  wave,
-  program,
-  board,
-  sim,
-  research,
-  course,
-  study,
-  thesis,
-  defense,
-  settings /*pages*/,
-];
 function icons() {
   lucide.createIcons();
 }
@@ -142,9 +146,9 @@ function draw() {
   );
   $("aside").innerHTML =
     `<div class="brand"><svg viewBox="0 0 42 42" width="38"><rect width="42" height="42" rx="11" fill="#ef562e"/><path d="M6 24h7V12h9v18h8V18h6" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round"/></svg>光轨 <small>LAB</small></div><div class="group">学习工作台</div>` +
-    nav
+    pages
       .map(
-        ([t, i], n) =>
+        ({ title: t, icon: i, page: n }) =>
           (n === 4
             ? '<div class="group">研究空间</div>'
             : n === 8
@@ -155,8 +159,8 @@ function draw() {
   $("header").innerHTML =
     `<div class="row">${btn("menu", ico("menu"), "mobile", 'aria-label="菜单"')}<b>STM32</b> <span class="muted">/</span> 三相 SPWM <span class="tag">${paired ? "配对复习 · 仅回传笔记" : "本地学习"}</span></div><div class="row">${ico("cloud-check")}<span id="save">${pending ? "保存中" : esc(s.error) || "已保存"}</span> ${btn("theme", ico("sun-moon"), "plain", 'aria-label="切换明暗"')}${btn("focus", ico(s.focus ? "minimize" : "maximize"), "plain", 'aria-label="专注模式"')}</div>`;
   $("main").innerHTML =
-    `<div class="title"><div><div class="eyebrow">${["01　/　PWM FOUNDATION", "02　/　C WORKSHOP"][s.page] || "STM32　/　LAB 0" + (s.page + 1)}</div><h1>${nav[s.page][0]}</h1></div>${s.page === 0 ? tabs("level", ["入门", "专业", "答辩"]) : ""}</div>` +
-    pages[s.page]();
+    `<div class="title"><div><div class="eyebrow">${["01　/　PWM FOUNDATION", "02　/　C WORKSHOP"][s.page] || "STM32　/　LAB 0" + (s.page + 1)}</div><h1>${pageById[s.page].title}</h1></div>${s.page === 0 ? tabs("level", ["入门", "专业", "答辩"]) : ""}</div>` +
+    render[pageById[s.page].key]();
   icons();
   mount();
 }
@@ -427,7 +431,7 @@ function timerResult() {
 function timer() {
   return panel(
     "把一次往返算清楚",
-    `<p>计数器像走楼梯，从 0 走到 ARR 再回来。预分频 PSC 决定每步耗时，比较值 CCR 决定翻转位置。频率 = 时钟 ÷ (PSC + 1) ÷ (2 × ARR)。</p><div class="cols">${["clk", "psc", "arr", "ccr"].map((k, i) => input(k, ["时钟 (MHz)", "PSC", "ARR", "下一 CCR"][i], "type=number")).join("")}</div><article class="scope" id="counter">${timerResult()}</article><div class="row">${btn("event:-1", "上一事件")}${btn("event:1", "下一事件", "primary")}${btn("play", play ? "暂停" : "慢放")}${btn("fault", s.fault ? "修复计数周期" : "注入减半故障")}${btn("go:1", "调试 C 函数")}</div>`,
+    `<p>计数器像走楼梯，从 0 走到 ARR 再回来。预分频 PSC 决定每步耗时，比较值 CCR 决定翻转位置。频率 = 时钟 ÷ (PSC + 1) ÷ (2 × ARR)。</p><div class="cols">${["clk", "psc", "arr", "ccr"].map((k, i) => input(k, ["时钟 (MHz)", "PSC", "ARR", "下一 CCR"][i], "type=number")).join("")}</div><article class="scope" id="counter">${timerResult()}</article><div class="row">${btn("event:-1", "上一事件")}${btn("event:1", "下一事件", "primary")}${btn("play", play ? "暂停" : "慢放")}${btn("fault", s.fault ? "修复计数周期" : "注入减半故障")}${btn("open:editor", "调试 C 函数")}</div>`,
   );
 }
 function debug() {
@@ -845,7 +849,7 @@ function bridge() {
 function sim() {
   return (
     bar("model", ["单位圆与三相", "查表与死区", "频谱练习"]) +
-    `<div class="split"><div id="model">${model()}</div>${panel("实验输入", (s.model === 2 ? input("countSamples", "采样点数", "type=number min=1 max=200") + input("harm", "三次谐波幅值", "type=range min=0 max=1 step=.05") + input("phase", "三次谐波相位 (°)", "type=range min=0 max=360") : params() + (s.model ? "" : input("carrier", "比较载波", "type=range min=-1 max=1 step=.01")) + input("udc", "假设母线 Udc (V)", "type=number min=0 step=.1") + input("sampleNo", "载波序号", "type=number min=0") + select("inject", "故障注入", ["正常", "交换 B/C", "过捕获", "丢帧", "半周期更新"])) + note("只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。") + btn("go:4", "进入研究档案", "primary"))}</div>`
+    `<div class="split"><div id="model">${model()}</div>${panel("实验输入", (s.model === 2 ? input("countSamples", "采样点数", "type=number min=1 max=200") + input("harm", "三次谐波幅值", "type=range min=0 max=1 step=.05") + input("phase", "三次谐波相位 (°)", "type=range min=0 max=360") : params() + (s.model ? "" : input("carrier", "比较载波", "type=range min=-1 max=1 step=.01")) + input("udc", "假设母线 Udc (V)", "type=number min=0 step=.1") + input("sampleNo", "载波序号", "type=number min=0") + select("inject", "故障注入", ["正常", "交换 B/C", "过捕获", "丢帧", "半周期更新"])) + note("只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。") + btn("open:records", "进入研究档案", "primary"))}</div>`
   );
 }
 function model() {
@@ -1504,7 +1508,7 @@ function course() {
       `<p>${why}</p>${note(["先理解现象，再逐行读对应寄存器。", "动手改变一个参数，保留编译前后结果。", "遮住答案，独立完成下列任务并解释误差。", "核对下面的配置，再查看完整源码。"][s.mode] + task)}
 <p>${i < 2 ? "观察板载灯" : i < 4 ? "PA2 → USB 串口 RX，GND 共地" : i < 12 ? "PA8 → 仪器输入，同地，空载逻辑" : "断电回接 PA8 → PA6，PB13 → PB0，USART2 与下载器共地"}。HSE 8 MHz × 9 → 72 MHz。</p>
 ${s.mode === 2 ? "" : `<pre id="snippet">${base}.c</pre><details><summary>排查与复测</summary>${fix}</details>`}
-${lessonCheck(i)}${area("lab" + i, "我的操作、预测和结果")}<div id="build"></div>${btn("go:" + (i < 4 ? 2 : i < 7 ? 0 : i < 12 ? 3 : 4), "进入对应实验")} ${btn("setup", "首次烧录向导")}`,
+${lessonCheck(i)}${area("lab" + i, "我的操作、预测和结果")}<div id="build"></div>${btn("open:" + (i < 4 ? "wiring" : i < 7 ? "timer" : i < 12 ? "lookup" : "device"), "进入对应实验")} ${btn("setup", "首次烧录向导")}`,
   )}
 ${panel("本地工程目录", `<p>firmware / ${base}.c 选择阶段和常量。lab.c 是共享的裸机程序，lut.h 是正弦表，f103.ld 规定代码和内存的位置。各版本共用运行逻辑。实板待验证。</p><details><summary>查看 STM32 完整程序</summary><pre id="source"></pre></details>`)}</div>${panel("18 项工程", courses.map(([t], j) => btn("set:stage:" + j, String(j + 1).padStart(2, "0") + " " + t, "wide " + (i === j ? "sel" : ""))).join(""))}</div>`;
 }
@@ -1554,50 +1558,35 @@ const defaults = {
   voice: false,
 };
 for (let [k, v] of Object.entries(defaults)) s[k] ??= v;
-const routeOrder = {
-  系统学习: [0, 2, 1, 3, 5, 4, 7, 8],
-  开题: [3, 7, 8, 2, 0],
-  实物: [2, 5, 1, 4],
-  实验论文: [4, 3, 7, 5],
-  答辩冲刺: [8, 4, 3, 5],
-  自由探索: [5, 0, 1, 2, 3, 4, 7, 8],
-};
 const independentPassCount = () =>
   new Set(s.attempts.filter((x) => x.ok && !x.help).map((x) => x.key)).size;
 function plan() {
   let minutes = Math.max(0, Math.floor(s.minutes)),
-    days = Math.ceil(
-      (new Date(s.deadline + "T23:59:59") - new Date()) / 86400000,
-    ),
-    todo = routeOrder[s.route].slice();
-  let last = s.attempts.at(-1),
-    due = last && Date.now() - last.at > 864e5 * (last.ok ? 3 : 1);
-  if (due || (last && !last.ok)) todo = [0, ...todo.filter((x) => x)];
-  if (s.defer) todo.push(todo.shift());
+    { days, targets: todo, reason } = learningPlan(s);
   let max = Math.min(minutes, todo.length * 30);
-  return `<h3>${max} / ${minutes} 分钟</h3><p>${days >= 0 ? "距目标 " + days + " 天" : "请更新目标日期"} · ${s.hardware ? "可安排实板复验" : "未购板，先走仿真"}。${due ? "已到复习日，优先重练。" : last && !last.ok ? "上次计算有误，优先补周期。" : "按当前路线，每项最多 30 分钟。"}</p>${todo
+  return `<h3>${max} / ${minutes} 分钟</h3><p>${days >= 0 ? "距目标 " + days + " 天" : "请更新目标日期"} · ${s.hardware ? "可安排实板复验" : "未购板，先走仿真"}。${reason}</p>${todo
     .filter((_, i) => i * 30 < minutes)
     .map((j, i) =>
       btn(
-        "go:" + j,
-        nav[j][0] + "　" + Math.min(30, minutes - i * 30) + " 分钟",
+        "open:" + j,
+        titleOf(j) + "　" + Math.min(30, minutes - i * 30) + " 分钟",
         "wide",
       ),
     )
     .join("")}<p>未排入　${
     todo
       .slice(Math.ceil(minutes / 30))
-      .map((i) => nav[i][0])
+      .map((i) => titleOf(i))
       .join("、") || "无"
   }</p>${btn("defer", "首项延期")}`;
 }
 function study() {
-  return `<div class="split"><div>${panel("探索路线", btn("primer", "零基础起点", "primary") + btn("passBook", "PWM 通关清单") + select("route", "当前目标", Object.keys(routeOrder)) + '<div id="route">' + routeView() + "</div>")}${panel("知识检索", input("search", "搜索工程和原理") + '<div class="row" id="results">' + results() + "</div>")}${panel("独立能力", `<p>Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。</p><p>PWM 计算　${independentPassCount() ? "Lv.3 · 独立通过 " + independentPassCount() + " 组" : "待取得独立计算证据"}。讲解、实板与研究分别复核。</p>${btn("review", "复习错题与变式")}${btn("coverage", "核对课程证据")}`)}</div>${panel("今日计划", input("minutes", "今天可用分钟", "type=number min=0 max=1440") + input("deadline", "目标日期", "type=date") + check("hardware", "已有开发板") + '<div id="plan">' + plan() + "</div>")}</div>`;
+  return `<div class="split"><div>${panel("探索路线", btn("primer", "零基础起点", "primary") + btn("passBook", "PWM 通关清单") + select("route", "当前目标", Object.keys(routes)) + '<div id="route">' + routeView() + "</div>")}${panel("知识检索", input("search", "搜索工程和原理") + '<div class="row" id="results">' + results() + "</div>")}${panel("独立能力", `<p>Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。</p><p>PWM 计算　${independentPassCount() ? "Lv.3 · 独立通过 " + independentPassCount() + " 组" : "待取得独立计算证据"}。讲解、实板与研究分别复核。</p>${btn("review", "复习错题与变式")}${btn("coverage", "核对课程证据")}`)}</div>${panel("今日计划", input("minutes", "今天可用分钟", "type=number min=0 max=1440") + input("deadline", "目标日期", "type=date") + check("hardware", "已有开发板") + '<div id="plan">' + plan() + "</div>")}</div>`;
 }
 function routeView() {
-  let path = routeOrder[s.route];
+  let path = routes[s.route];
   return `<article class="scope">${s.show ? "" : `<div class="between"><b>研究站 · ${independentPassCount() ? "脉冲观察员" : "见习工程师"}</b><span>${independentPassCount() * 30} XP</span></div>`}
-<svg viewBox="0 0 640 272" width="100%" aria-label="科研基地导航"><defs><pattern id="iso" patternUnits="userSpaceOnUse" width="72" height="36"><path d="M0 18L36 0L72 18L36 36Z" fill="none" stroke="#30434d"/></pattern></defs><rect width="640" height="272" fill="url(#iso)"/><polyline fill="none" stroke="#fb9365" stroke-dasharray="6 5" stroke-width="3" points="${path.map((j, i) => [85 + (i % 4) * 156, 78 + 116 * Math.floor(i / 4)]).join(" ")}"/>${path.map((j, i) => `<g data-a="go:${j}" transform="translate(${85 + (i % 4) * 156} ${78 + 116 * Math.floor(i / 4)})" style="cursor:pointer"><path d="M-52 -4v15l52 24 52-24V-4" fill="#376369"/><path d="M-52 -4L0 -29L52 -4L0 21Z" fill="#789291" stroke="#a9e3ce"/><path d="M-29 -14V0L0 14L29 0V-14" fill="#1e343e"/><path d="M-29 -14L0 -28L29 -14L0 0Z" fill="#d2ebdf"/><path d="M-15 -20V-40L0 -32V-12L15 -20V-40L0 -48L-15 -40L0 -32L15 -40" fill="#40636a" stroke="${i < independentPassCount() ? "#ff8b54" : "#68e6c6"}" stroke-width="2"/><text y="54" fill="white" text-anchor="middle" font-size="16">${nav[j][0]}</text></g>`).join("")}</svg></article>${s.show || s.skip ? "" : note("引导员「小栅」　从观察一束脉冲开始，试着描述它的宽度。独立解出新参数可点亮站点。" + btn("skip", "跳过引导"))}<div class="row">${path.map((j) => btn("go:" + j, nav[j][0])).join("")}</div>`;
+<svg viewBox="0 0 640 272" width="100%" aria-label="科研基地导航"><defs><pattern id="iso" patternUnits="userSpaceOnUse" width="72" height="36"><path d="M0 18L36 0L72 18L36 36Z" fill="none" stroke="#30434d"/></pattern></defs><rect width="640" height="272" fill="url(#iso)"/><polyline fill="none" stroke="#fb9365" stroke-dasharray="6 5" stroke-width="3" points="${path.map((j, i) => [85 + (i % 4) * 156, 78 + 116 * Math.floor(i / 4)]).join(" ")}"/>${path.map((j, i) => `<g data-a="open:${j}" transform="translate(${85 + (i % 4) * 156} ${78 + 116 * Math.floor(i / 4)})" style="cursor:pointer"><path d="M-52 -4v15l52 24 52-24V-4" fill="#376369"/><path d="M-52 -4L0 -29L52 -4L0 21Z" fill="#789291" stroke="#a9e3ce"/><path d="M-29 -14V0L0 14L29 0V-14" fill="#1e343e"/><path d="M-29 -14L0 -28L29 -14L0 0Z" fill="#d2ebdf"/><path d="M-15 -20V-40L0 -32V-12L15 -20V-40L0 -48L-15 -40L0 -32L15 -40" fill="#40636a" stroke="${i < independentPassCount() ? "#ff8b54" : "#68e6c6"}" stroke-width="2"/><text y="54" fill="white" text-anchor="middle" font-size="16">${titleOf(j)}</text></g>`).join("")}</svg></article>${s.show || s.skip ? "" : note("引导员「小栅」　从观察一束脉冲开始，试着描述它的宽度。独立解出新参数可点亮站点。" + btn("skip", "跳过引导"))}<div class="row">${path.map((j) => btn("open:" + j, titleOf(j))).join("")}</div>`;
 }
 const results = () =>
   courses
@@ -1663,7 +1652,7 @@ const judges = {
 function defense() {
   return panel(
     "模拟评审",
-    `<div class="cols">${select("exam", "训练模式", ["入门", "开题", "基础", "技术", "质疑", "演示", "限时压力"])}${select("judge", "评委方向", Object.keys(judges))}</div>${select("examRec", "本机追问材料", ["不引用", ...s.records.map((r) => r.id)])}<div id="question">${question()}</div>${area("response", "我的回答", "先说判断，再给依据和验证方法。", 5)}<div class="row">${btn("reply", "提交回答", "primary")}${btn("again", "重新练习")}${btn("speak", "朗读问题")}${btn("go:3", "回课复习")}</div><p>语音输入可使用 Windows 自带听写，按 Win + H，先核对系统的联网与隐私设置。网页不主动打开麦克风。</p>${s.talks
+    `<div class="cols">${select("exam", "训练模式", ["入门", "开题", "基础", "技术", "质疑", "演示", "限时压力"])}${select("judge", "评委方向", Object.keys(judges))}</div>${select("examRec", "本机追问材料", ["不引用", ...s.records.map((r) => r.id)])}<div id="question">${question()}</div>${area("response", "我的回答", "先说判断，再给依据和验证方法。", 5)}<div class="row">${btn("reply", "提交回答", "primary")}${btn("again", "重新练习")}${btn("speak", "朗读问题")}${btn("open:circle", "回课复习")}</div><p>语音输入可使用 Windows 自带听写，按 Win + H，先核对系统的联网与隐私设置。网页不主动打开麦克风。</p>${s.talks
       .slice()
       .reverse()
       .map(
@@ -1733,24 +1722,7 @@ function queueNote(notes) {
 }
 const archive = archiveSession({
   validLocation: (v) =>
-    Object.hasOwn(routeOrder, v.route) &&
-    Number.isInteger(v.page) &&
-    !!nav[v.page] &&
-    Number.isInteger(v.stage) &&
-    !!courses[v.stage] &&
-    Object.entries({
-      boardTab: 4,
-      researchTab: 4,
-      tab: 4,
-      codeTab: 3,
-      model: 3,
-      mode: 4,
-      level: 3,
-    }).every(
-      ([key, count]) =>
-        v[key] === undefined ||
-        (Number.isInteger(v[key]) && v[key] >= 0 && v[key] < count),
-    ),
+    validLocation(v) && Number.isInteger(v.stage) && !!courses[v.stage],
   async write(value) {
     await queue;
     if (s.error) throw Error(s.error);
@@ -1821,28 +1793,6 @@ function audioMode() {
       920,
     );
 }
-const checklist = [
-  "目标",
-  "前置",
-  "类比",
-  "概念",
-  "意义",
-  "术语",
-  "原理",
-  "动态演示",
-  "推导",
-  "参数实验",
-  "硬件",
-  "代码",
-  "单步",
-  "毕设关联",
-  "常见错误",
-  "排查",
-  "测验",
-  "挑战",
-  "答辩",
-  "来源",
-];
 Object.assign(actions, {
   defer() {
     s.defer = !s.defer;
@@ -1852,23 +1802,20 @@ Object.assign(actions, {
   },
   course(i) {
     s.stage = +i;
-    actions.go(5);
+    actions.open("teach");
   },
   review() {
-    s.tab = 2;
-    actions.go(0);
+    actions.open("challenge");
   },
   coverage() {
     return modal(
       "<h2>证据核对</h2>" +
-        checklist.map((k, i) => btn("goCheck:" + i, k)).join(" ") +
+        checks
+          .map(({ label, target }) => btn("open:" + target, label))
+          .join(" ") +
         note("入口用于定位，不能代替逐课验收。实板和真人学习效果均待验证。") +
         btn("gaps", "导出缺口"),
     );
-  },
-  goCheck(i) {
-    $("dialog").close();
-    actions.go([6, 2, 0, 0, 5, 0, 3, 0, 3, 3, 2, 1, 1, 5, 5, 2, 0, 0, 8, 5][i]);
   },
   gaps() {
     download(
@@ -1994,6 +1941,7 @@ Object.assign(actions, {
   async backup() {
     const value = structuredClone(s);
     download("光轨备份.json", JSON.stringify(await makeBackup(value)));
+    s.backupAt = Date.now();
     return false;
   },
   archive() {
@@ -2526,7 +2474,7 @@ actions.criteria = () => {
         .map(
           (v, j) =>
             "<details><summary>" +
-            checklist[j] +
+            checks[j].label +
             "</summary>" +
             esc(v) +
             "</details>",
@@ -2764,66 +2712,21 @@ Object.assign(actions, {
     s.step = 0;
   },
   passBook() {
-    let rows = [
-      "闭合虚拟开关",
-      "预测电平",
-      "观察波形",
-      "展开术语",
-      "计算时间",
-      "调整占空比",
-      "上下计数",
-      "读取预装载",
-      "指针与位域",
-      "编译函数",
-      "识别引脚",
-      "共地检查",
-      "独立挑战",
-      "故障假设",
-      "修复复测",
-      "反向讲解",
-      "真板接入",
-      "导出备份",
-    ];
-    let proof = [
-      s.on,
-      s.guess,
-      null,
-      s.termsSeen,
-      s.attempts.some((t) => t.ok),
-      s.adjusted,
-      s.step > 0,
-      s.step >= 4,
-      s.badFrame,
-      s.practiceResult?.cases.every((c) => c[3] === "返回值 " + c[2]),
-      s.pinSeen,
-      s.wiring?.startsWith("虚拟检查通过"),
-      independentPassCount(),
-      s.hyp,
-      s.drill === 2,
-      s.oral,
-      null,
-      null,
-    ];
     return modal(
       "<h2>PWM · 18 个环节</h2><p>有记录表示做过相关操作，独立掌握需另行评估。</p>" +
         table(
           ["活动", "状态", "复练"],
-          rows.map((n, i) => [
-            n,
-            i === 16 ? "待硬件验证" : proof[i] ? "有记录" : "待核对",
-            btn("jump:" + i, "打开 " + (i + 1)),
+          milestones.map(({ label, target, observed }, i) => [
+            label,
+            target === "device"
+              ? "待硬件验证"
+              : observed(s)
+                ? "有记录"
+                : "待核对",
+            btn("open:" + target, "打开 " + (i + 1)),
           ]),
         ),
     );
-  },
-  jump(i) {
-    $("dialog").close();
-    let p = [0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 2, 2, 0, 0, 0, 0, 4, 9][i];
-    actions.go(p);
-    if (p === 0) s.tab = i == 12 ? 2 : i >= 13 ? 3 : i >= 6 ? 1 : 0;
-    if (p === 1) s.codeTab = i == 8 ? 2 : 1;
-    if (p === 2) s.boardTab = i == 10 ? 1 : 0;
-    if (p === 4) s.researchTab = 3;
   },
 });
 actions.attach = () => {

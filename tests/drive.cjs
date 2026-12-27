@@ -108,6 +108,38 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async navigation() {
+    await click("故障复盘");
+    await click("学习地图");
+    await click("波形实验室");
+    await see("为什么测到 5 kHz");
+    await click("学习地图");
+    await p
+      .getByRole("main")
+      .getByRole("button", { name: "波形实验室", exact: true })
+      .click();
+    await field("开关预测").waitFor();
+    await click("计数追踪");
+    await click("学习地图");
+    await click("核对课程证据");
+    await click("挑战");
+    await field("高电平时间 (μs)").waitFor();
+    await click("学习地图");
+    await click("PWM 通关清单");
+    await click("打开 7");
+    await field("下一 CCR").waitFor();
+    await click("接线实验台");
+    await click("采购清单");
+    await click("学习地图");
+    await click("核对课程证据");
+    await click("硬件");
+    await see("引脚模型");
+    await click("学习地图");
+    await click("PWM 通关清单");
+    await click("打开 17");
+    await see("选择串口");
+    await shot("destination");
+  },
   async brokenFrame() {
     await click("研究档案");
     await fill("实验预测", "验证丢失");
