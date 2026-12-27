@@ -111,6 +111,8 @@ function icons() {
   lucide.createIcons();
 }
 function draw() {
+  s.ratio ??= 66;
+  document.body.style.setProperty("--split", s.ratio / (100 - s.ratio) + "fr");
   document.body.className =
     (s.theme === "深色" ||
     (s.theme === "系统" && matchMedia("(prefers-color-scheme: dark)").matches)
@@ -797,15 +799,45 @@ const params = () =>
 const linePlot = (sets, scale = 1) =>
   `<svg viewBox="0 0 640 215" width="100%" aria-label="周期图"><path d="M20 105H620 M20 15V195 M170 15V195 M320 15V195 M470 15V195 M620 15V195" stroke="#51636c" stroke-dasharray="3 4"/>${sets.map((x, k) => `<polyline points="${x.map((v, j) => num(20 + (j * 600) / (x.length - 1)) + "," + num(105 - (v * 85) / scale)).join(" ")}" fill="none" stroke="${colors[k]}" stroke-width="2.6" stroke-dasharray="${["none", "10 4", "3 5"][k]}"/>`).join("")}<text x="20" y="212" fill="white">0 ms</text><text x="295" y="212" fill="white">10 ms</text><text x="572" y="212" fill="white">20 ms</text></svg>`;
 const colors = ["#62ebbe", "#ffc26c", "#90bcff"];
+s.carrier ??= 0;
+s.countSamples ??= 200;
+function bridge() {
+  const x = s.m * Math.sin((s.angle * Math.PI) / 180),
+    a = +(x > s.carrier),
+    b = +(-x > s.carrier);
+  return note(
+    "载波瞬时值 " +
+      s.carrier +
+      "，两侧参考 " +
+      num(x) +
+      " 和 " +
+      num(-x) +
+      "。参考高于载波则输出 1，得到 " +
+      a +
+      b +
+      " → " +
+      ["−1", "0", "+1"][a - b + 1] +
+      "。这是理想桥臂状态差。",
+  );
+}
 function sim() {
   return (
     bar("model", ["单位圆与三相", "查表与死区", "频谱练习"]) +
-    `<div class="split"><div id="model">${model()}</div>${panel("实验输入", (s.model === 2 ? input("harm", "三次谐波幅值", "type=range min=0 max=1 step=.05") + input("phase", "三次谐波相位 (°)", "type=range min=0 max=360") : params() + input("udc", "假设母线 Udc (V)", "type=number min=0 step=.1") + input("sampleNo", "载波序号", "type=number min=0") + select("inject", "故障注入", ["正常", "交换 B/C", "过捕获", "丢帧", "半周期更新"])) + note("只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。") + btn("go:4", "进入研究档案", "primary"))}</div>`
+    `<div class="split"><div id="model">${model()}</div>${panel("实验输入", (s.model === 2 ? input("countSamples", "采样点数", "type=number min=1 max=200") + input("harm", "三次谐波幅值", "type=range min=0 max=1 step=.05") + input("phase", "三次谐波相位 (°)", "type=range min=0 max=360") : params() + (s.model ? "" : input("carrier", "比较载波", "type=range min=-1 max=1 step=.01")) + input("udc", "假设母线 Udc (V)", "type=number min=0 step=.1") + input("sampleNo", "载波序号", "type=number min=0") + select("inject", "故障注入", ["正常", "交换 B/C", "过捕获", "丢帧", "半周期更新"])) + note("只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。") + btn("go:4", "进入研究档案", "primary"))}</div>`
   );
 }
 function model() {
   try {
     if (s.model === 2) {
+      if (s.countSamples !== 200)
+        return panel(
+          "先确认时间窗",
+          note(
+            "当前 " +
+              s.countSamples +
+              " 点。固定 10 kHz 采样，取 200 点才是本练习的一整轮。非整周期截断会把能量分散到附近频点，缺样也不可当零填充。请改回 200。",
+          ),
+        );
       let a = Array.from(
         { length: 200 },
         (_, i) =>
@@ -842,7 +874,7 @@ function model() {
       "旋转一圈，就是一个基波周期",
       `<article class="scope"><div class="row"><svg viewBox="-110 -110 220 220" width="170"><circle r="86" fill="none" stroke="#627682"/><path d="M-100 0H100M0 -100V100" stroke="#627682"/>${sines.map((v, i) => `<path d="M0 0L${86 * Math.cos(a - (i * 2 * Math.PI) / 3)} ${-86 * v}" stroke="${colors[i]}" stroke-width="3"/><circle cx="${86 * Math.cos(a - (i * 2 * Math.PI) / 3)}" cy="${-86 * v}" r="5" fill="${colors[i]}"/>`).join("")}</svg><div>θ = ${s.angle}°${sines.map((v, i) => `<div style="color:${colors[i]}">${["A ━", "B ┄", "C ⋯"][i]}　D = ${num(50 * (1 + s.m * v))}%</div>`).join("")}</div></div>${linePlot([0, 1, 2].map((k) => Array.from({ length: 181 }, (_, i) => s.m * Math.sin((i * Math.PI) / 90 - (k * 2 * Math.PI) / 3))))}</article>
 <p>圆上一点的纵坐标就是 sin θ。先把它乘以调制比 m，再加 1、除以 2，把 −1 到 1 移到 0 到 1。</p>${note("D = (1 + m sin θ) / 2 = (1 + " + s.m + " × " + num(sa) + ") / 2 = " + num((1 + s.m * sa) / 2))}
-<p>单相全桥单极性调制用相反的正弦参考与同一三角载波比较。两侧状态相减，10 得 +1，00 和 11 得 0，01 得 −1。换成三相时参考彼此相差 120°。</p>
+${bridge()}<p>单相全桥单极性调制用相反的正弦参考与同一三角载波比较。两侧状态相减，10 得 +1，00 和 11 得 0，01 得 −1。换成三相时参考彼此相差 120°。</p>
 <p>相对中点减去直流偏置，理想相峰值 mUdc/2 = ${num((s.m * s.udc) / 2)} V。A − B 用正弦差公式得到 2 sin 60° 倍，即 √3 mUdc/2 = ${num((Math.sqrt(3) * s.m * s.udc) / 2)} V。</p>`,
     );
   } catch (e) {
@@ -1587,7 +1619,7 @@ function chapter() {
   );
 }
 function thesis() {
-  return `<div id="stats">${stats()}</div><div class="split">${panel("个人论文草稿", select("chapter", "章节", chapters) + '<div id="chapter">' + chapter() + "</div>" + btn("draft", "导出草稿", "primary"))}${panel("文献与出处", input("refTitle", "文献题名") + input("refUrl", "DOI 或完整出处") + input("edition", "版本 / 页码") + check("foreign", "外文文献") + check("verified", "已打开原文核对") + btn("cite", "登记文献") + s.refs.map((r, i) => `<p>[${i + 1}] ${esc(r.title)} · ${esc(r.url)} · ${esc(r.edition)}　${r.ok ? "已核" : "待核"} ${btn("verifyRef:" + i, "更改状态")}</p>`).join(""))}</div>`;
+  return `<div id="stats">${stats()}</div><div class="split">${panel("个人论文草稿", select("chapter", "章节", chapters) + '<div id="chapter">' + chapter() + "</div>" + btn("draft", "导出草稿", "primary") + btn("audit", "检查章节"))}${panel("文献与出处", input("refTitle", "文献题名") + input("refUrl", "DOI 或完整出处") + input("edition", "版本 / 页码") + check("foreign", "外文文献") + check("verified", "已打开原文核对") + btn("cite", "登记文献") + s.refs.map((r, i) => `<p>[${i + 1}] ${esc(r.title)} · ${esc(r.url)} · ${esc(r.edition)}　${r.ok ? "已核" : "待核"} ${btn("verifyRef:" + i, "更改状态")}</p>`).join(""))}</div>`;
 }
 const judges = {
   电力电子: "为什么要设置死区？",
@@ -1643,7 +1675,7 @@ const question = () =>
       (s.exam === "限时压力" ? '<div id="countdown"></div>' : ""),
   );
 function settings() {
-  return `<div class="split"><div>${panel("本地学习档案", area("notes", "学习笔记") + `<div class="row">${btn("trash", "放入回收站")}${btn("restoreNote", "恢复上条笔记")}${btn("history", "版本历史")}${btn("snapshots", "快照恢复")}</div><h3>备份与迁移</h3>${btn("backup", "导出备份", "primary")} ${btn("archive", "导出研究档案")} ${btn("exportSettings", "选择移交材料")}<label>导入备份<input type=file accept=".json" id="import" aria-label="导入备份"></label><div id="preview"></div>${s.conflicts.map((t, i) => note(esc(t) + btn("mergeNote:" + i, "合入笔记"))).join("")}`)}${panel("真实新手验收", select("trial", "任务", ["识别板卡", "首次烧录", "计算周期", "排查故障", "对照实验", "反向讲解"]) + area("trialNote", "环境、帮助、误解、失败和重试") + select("trialResult", "实际结果", ["待测试", "独立完成", "提示后完成", "未通过"]) + btn("trialSave", "登记真实观察") + note(s.trials.length ? "已登记 " + s.trials.length + " 次，导出研究档案查看。" : "无人参与，待测试"))}</div><div>${panel("工作区", input("username", "本地档案名称") + select("theme", "主题", ["场景", "浅色", "深色", "系统"]) + select("layout", "布局", ["分屏", "单列"]) + select("quality", "画质", ["自动", "低", "中", "高"]) + check("show", "专业演示，隐藏游戏元素") + check("quiet", "减少动态效果") + check("sound", "操作音") + check("music", "原创背景音乐") + btn("apply", "应用设置"))}${services()}</div></div>`;
+  return `<div class="split"><div>${panel("本地学习档案", area("notes", "学习笔记") + `<div class="row">${btn("trash", "放入回收站")}${btn("restoreNote", "恢复上条笔记")}${btn("history", "版本历史")}${btn("snapshots", "快照恢复")}</div><h3>备份与迁移</h3>${btn("backup", "导出备份", "primary")} ${btn("archive", "导出研究档案")} ${btn("exportSettings", "选择移交材料")}<label>导入备份<input type=file accept=".json" id="import" aria-label="导入备份"></label><div id="preview"></div>${s.conflicts.map((t, i) => note(esc(t) + btn("mergeNote:" + i, "合入笔记"))).join("")}`)}${panel("真实新手验收", select("trial", "任务", ["识别板卡", "首次烧录", "计算周期", "排查故障", "对照实验", "反向讲解"]) + area("trialNote", "环境、帮助、误解、失败和重试") + select("trialResult", "实际结果", ["待测试", "独立完成", "提示后完成", "未通过"]) + btn("trialSave", "登记真实观察") + note(s.trials.length ? "已登记 " + s.trials.length + " 次，导出研究档案查看。" : "无人参与，待测试"))}</div><div>${panel("工作区", input("username", "本地档案名称") + select("theme", "主题", ["场景", "浅色", "深色", "系统"]) + select("layout", "布局", ["分屏", "单列"]) + input("ratio", "主面板比例", "type=range min=45 max=70") + btn("defaultLayout", "恢复默认布局") + "<small>　Alt + F 切换专注</small>" + select("quality", "画质", ["自动", "低", "中", "高"]) + check("show", "专业演示，隐藏游戏元素") + check("quiet", "减少动态效果") + check("sound", "操作音") + check("music", "原创背景音乐") + btn("apply", "应用设置"))}${services()}</div></div>`;
 }
 let staged;
 async function checksum(body) {
@@ -2698,6 +2730,64 @@ document.addEventListener("change", async (e) => {
     e.target.value = "";
   }
 });
+actions.defaultLayout = () => {
+  s.layout = "分屏";
+  s.focus = false;
+  s.ratio = 66;
+};
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.key.toLowerCase() === "f" && !$("dialog").open) {
+    e.preventDefault();
+    actions.focus();
+    draw();
+    save();
+  }
+});
+actions.audit = () => {
+  let findings = [],
+    used = new Map();
+  for (let name of chapters) {
+    let title = s["fig" + name]?.trim(),
+      src = s["link" + name]?.trim(),
+      ref = s["cite" + name]?.trim(),
+      body = s["text" + name] || "",
+      messages = [];
+    if (!body) messages.push("正文为空");
+    if (title) {
+      let label = title.match(/^[图表]\s*\d+(?:[-.]\d+)*/)?.[0];
+      if (!label) messages.push("图表编号格式应为图 1-1 或表 1-1");
+      else if (used.has(label))
+        messages.push("与" + used.get(label) + "重复编号");
+      else used.set(label, name);
+    }
+    let r = findRec(src);
+    if (src && !r) messages.push("未找到实验编号");
+    if (
+      body.includes("实测") &&
+      (!r || r.source !== "实测" || !r.b || analyze(r.b).quality !== "完整")
+    )
+      messages.push("正文涉及实测，但缺少可核查的完整实测记录");
+    if (name === "实验与分析" && !src) messages.push("请链接至少一条实验");
+    if (ref)
+      for (let no of ref.split(/[ ,，、]+/)) {
+        let item = s.refs[Number(no.replace(/[\[\]]/g, "")) - 1];
+        if (!item) messages.push("文献未登记 " + esc(no));
+        else if (!item.ok) messages.push("文献未核对 " + esc(no));
+      }
+    findings.push(
+      "<h3>" +
+        name +
+        "</h3><p>" +
+        (messages.join("。") || "未触发结构检查项，仍需人工核实") +
+        "</p>",
+    );
+  }
+  return modal(
+    "<h2>章节检查</h2>" +
+      findings.join("") +
+      "<small>逐章检查正文、单项图表标签、单个实验号与文献编号。用词匹配无法判断结论真伪。</small>",
+  );
+};
 // modules
 window.onbeforeunload = (e) => {
   if (pending) {

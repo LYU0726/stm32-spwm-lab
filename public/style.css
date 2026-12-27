@@ -254,7 +254,7 @@ aside .active {
 }
 .split {
   display: grid;
-  grid-template-columns: minmax(0, 1.96fr) minmax(315px, 1fr);
+  grid-template-columns: minmax(0, var(--split, 1.96fr)) minmax(315px, 1fr);
   gap: 22px;
   align-items: start;
 }

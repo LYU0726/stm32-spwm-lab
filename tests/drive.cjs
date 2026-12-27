@@ -604,6 +604,97 @@ const field = (name) => p.getByLabel(name, { exact: true }),
       assert(state.figures[state.current].startsWith("data:image/png"));
       await shot("attached");
     }
+    if (run("progress")) {
+      await click("接线实验台");
+      await click("电路基础");
+      if (await p.getByText("低电平 · 0 V").count()) await click("切换开关");
+      await field("电阻 (Ω)").fill("0");
+      await see("短路风险");
+      await field("电阻 (Ω)").fill("330");
+      await see("10 mA");
+      await click("切换开关");
+      await see("压降 0 V");
+      await shot("electric");
+      await click("学习地图");
+      await fill("今天可用分钟", 30);
+      for (let route of [
+        "系统学习",
+        "开题",
+        "实物",
+        "实验论文",
+        "答辩冲刺",
+        "自由探索",
+      ]) {
+        await field("当前目标").selectOption(route);
+        await see("30 / 30 分钟");
+      }
+      await click("首项延期");
+      await click("档案与设置");
+      await fill("学习笔记", "回收站复验");
+      await click("放入回收站");
+      assert.equal(await field("学习笔记").inputValue(), "");
+      await click("恢复上条笔记");
+      assert.equal(await field("学习笔记").inputValue(), "回收站复验");
+      await field("主面板比例").fill("55");
+      await click("应用设置");
+      await click("波形实验室");
+      await click("开关与波形");
+      await fill("占空比 (%)", 36);
+      await p.keyboard.press("Alt+f");
+      assert.equal(await p.getByRole("complementary").count(), 0);
+      await p.keyboard.press("Alt+f");
+      assert.equal(await field("占空比 (%)").inputValue(), "36");
+      await click("论文工作台");
+      await fill("图表编号与文件名", "未编号");
+      await fill("引用文献编号", "999");
+      await fill("引用实验编号", "R999");
+      await click("检查章节");
+      await see("未找到实验编号");
+      await see("文献未登记");
+      await see("图表编号格式");
+      await shot("paper-review");
+      await click("关闭 ×");
+    }
+    if (run("signals")) {
+      await click("三相仿真");
+      await click("单位圆与三相");
+      await fill("调制比 m", 0.8);
+      await field("相角 (°)").fill("90");
+      await field("比较载波").fill("0");
+      await see("10 → +1");
+      await field("相角 (°)").fill("270");
+      await see("01 → −1");
+      await field("比较载波").fill("1");
+      await see("00 → 0");
+      await click("频谱练习");
+      await field("采样点数").fill("199");
+      await see("非整周期");
+      await field("采样点数").fill("200");
+      await see("50 Hz");
+      await click("研究档案");
+      await click("实验记录");
+      await fill("实验预测", "游标重放");
+      await field("载波 (kHz)").selectOption("10");
+      await fill("调制比 m", 0.8);
+      await fill("死区 (μs)", 2);
+      await field("故障注入").selectOption("正常");
+      await click("记录仿真");
+      await click("重放最新");
+      await field("载波定位").fill("50");
+      for (let w of [20000, 1000, 100, 10, 1]) {
+        await field("时窗 (μs)").selectOption(String(w));
+        await see("表项 600");
+      }
+      await fill("游标 A (μs)", 5);
+      await fill("游标 B (μs)", 7);
+      await click("保存游标");
+      await see("已保存");
+      await p.reload();
+      await see("Δt 2 μs");
+      await see("表项 600");
+      await shot("cursor");
+    }
+    // extended
     assert.deepEqual(errors, []);
     log("PASS", which);
   } catch (e) {
