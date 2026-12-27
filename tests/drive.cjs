@@ -108,6 +108,58 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async brokenFrame() {
+    await click("研究档案");
+    await fill("实验预测", "验证丢失");
+    const raw = "V1,10,8,2,18\nBEGIN,1,200";
+    await field("导入 V1 帧文件").setInputFiles({
+      name: "broken.txt",
+      mimeType: "text/plain",
+      buffer: Buffer.from(raw),
+    });
+    await see("异常原帧已保留");
+    await see("已保存");
+    await p.reload();
+    await see("R001 · 异常");
+    const [file] = await Promise.all([
+      p.waitForEvent("download"),
+      click("原始 JSON"),
+    ]);
+    const r = JSON.parse(fs.readFileSync(await file.path()));
+    assert.equal(r.raw, raw);
+    assert.equal(r.source, "异常");
+    await click("条件矩阵");
+    assert(!(await p.getByText("R001").count()));
+  },
+  async retest() {
+    await click("研究档案");
+    await fill("实验预测", "初始");
+    await fill("死区 (μs)", 3);
+    await click("记录仿真");
+    await click("重放最新");
+    await field("载波定位").fill("50");
+    await click("缩短死区复测");
+    await fill("实验预测", "条件必须一致");
+    await fill("调制比 m", 0.6);
+    await click("记录仿真");
+    await see("复测需保持");
+    await fill("调制比 m", 0.8);
+    await click("记录仿真");
+    await see("R002");
+    await click("重放最新");
+    await see("表项 600");
+    await click("缩短死区复测");
+    await see("已是最短死区");
+    await click("实验记录");
+    await button("原始 JSON").first().click({ trial: true });
+    const [file] = await Promise.all([
+      p.waitForEvent("download"),
+      button("原始 JSON").first().click(),
+    ]);
+    const r = JSON.parse(fs.readFileSync(await file.path()));
+    assert.equal(r.parent, "R001");
+    assert.equal(r.retestIndex, 600);
+  },
   async malformed() {
     await click("档案与设置");
     await fill("学习笔记", "保留");

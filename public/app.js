@@ -1,3 +1,10 @@
+import {
+  append,
+  receive,
+  qualifies,
+  confirmedConfig,
+  planRetest,
+} from "./evidence.mjs";
 import { archiveSession, makeBackup } from "./archive.mjs";
 const $ = (q) => document.querySelector(q),
   esc = (x) =>
@@ -917,8 +924,8 @@ function research() {
   );
 }
 function records() {
-  return `<div class="split">${panel("实验日志 · 先预测，再验证", `<p>默认使用三相仿真页的参数。每次保存都会生成独立编号和一份只读原始序列。</p>${params()}${input("question", "研究问题")}${area("predict", "实验预测", "改变哪一个变量？预计出现什么变化？")}${input("parent", "复测关联编号")}${select("inject", "故障注入", ["正常", "过捕获", "丢帧", "交换 B/C", "半周期更新"])}<div class="row">${btn("record", "记录仿真", "primary")}${btn("manual", "记录人工观察")}${btn("theory", "保存理论推导")}${btn("set:researchTab:3", "接入实板")}</div>${note("仿真和实测分栏，实测待验证。人工观察请先填下方内容。")}${area("observation", "人工观察与单位")}<label>导入 V1 帧文件<input type=file aria-label="导入 V1 帧文件" id="batchFile"></label><small>仅导入格式完整的 V1 文本用于离线复验。外部文件不自动记为实测。</small>`)}
-${panel("原始记录", select("kind", "来源筛选", ["全部", "理论", "仿真", "实测", "示例", "人工"]) + (s.records.some((r) => r.b) ? btn("latest", "重放最新") : "") + `<div id="logbook">${logs()}</div>`)}</div>`;
+  return `<div class="split">${panel("实验日志 · 先预测，再验证", `<p>默认使用三相仿真页的参数。每次保存都会生成独立编号和一份只读原始序列。</p>${params()}${input("question", "研究问题")}${area("predict", "实验预测", "改变哪一个变量？预计出现什么变化？")}${s.parent ? note("复测 " + esc(s.parent) + " · 表项 " + esc(s.retestIndex) + btn("cancelRetest", "取消复测")) : ""}${select("inject", "故障注入", ["正常", "过捕获", "丢帧", "交换 B/C", "半周期更新"])}<div class="row">${btn("record", "记录仿真", "primary")}${btn("manual", "记录人工观察")}${btn("theory", "保存理论推导")}${btn("set:researchTab:3", "接入实板")}</div>${note("仿真和实测分栏，实测待验证。人工观察请先填下方内容。")}${area("observation", "人工观察与单位")}<label>导入 V1 帧文件<input type=file aria-label="导入 V1 帧文件" id="batchFile"></label><small>完整 V1 文本作为示例，坏帧保留原文并标为异常。外部文件不能计为实测。</small>`)}
+${panel("原始记录", select("kind", "来源筛选", ["全部", "理论", "仿真", "实测", "示例", "人工", "异常"]) + (s.records.some((r) => r.b) ? btn("latest", "重放最新") : "") + `<div id="logbook">${logs()}</div>`)}</div>`;
 }
 const logs = () =>
   s.records
@@ -926,7 +933,7 @@ const logs = () =>
     .reverse()
     .map(
       (r) =>
-        `<h3>${esc(r.id)} · ${esc(r.source)}</h3><small>${esc(r.at)}　${esc(r.parent)}</small><p>${esc(r.predict)}　${esc(r.raw)}</p>${r.b ? btn("replay:" + r.id, "重放 " + r.id) : ""} ${btn("raw:" + r.id, "原始 JSON")}${area("analysis" + r.id, "分析与局限 " + r.id)}`,
+        `<h3>${esc(r.id)} · ${esc(r.source)}</h3><small>${esc(r.at)}　${esc(r.parent)}　${esc(r.reason || (r.source === "实测" && !qualifies(r, "实测") ? "待核查，不能计入实测结论" : ""))}</small><p>${esc(r.predict)}　${esc(r.raw)}</p>${r.b ? btn("replay:" + r.id, "重放 " + r.id) : ""} ${btn("raw:" + r.id, "原始 JSON")}${area("analysis" + r.id, "分析与局限 " + r.id)}`,
     )
     .join("") || "<p>这一来源还没有记录。</p>";
 function matrix() {
@@ -943,7 +950,7 @@ function matrix() {
                 r.b?.f === f &&
                 r.b.m === m &&
                 r.b.dt === d &&
-                analyze(r.b).quality === "完整",
+                qualifies(r, src),
             )
             .map((r) => esc(r.id))
             .join(" ") || "待验证";
@@ -1092,25 +1099,7 @@ function paint() {
 }
 
 function record(source, b, raw = "") {
-  if (!s.predict?.trim()) throw Error("请先写预测");
-  let r = {
-    id: "R" + String(s.records.length + 1).padStart(3, "0"),
-    at: new Date().toLocaleString(),
-    question: s.question,
-    predict: s.predict,
-    source,
-    b,
-    raw,
-    parent: s.parent,
-    inject: s.inject,
-    version: "Lab 1 · 72 MHz",
-    board: s.boardRev,
-    wiring: s.wires.slice(),
-  };
-  s.records.push(r);
-  s.current = r.id;
-  s.predict = "";
-  s.parent = "";
+  return append(s, { source, b, raw });
 }
 const rowsOut = (b) => [
   [
@@ -1192,16 +1181,17 @@ Object.assign(actions, {
     a.click();
     return false;
   },
+  cancelRetest() {
+    s.parent = "";
+    delete s.retestIndex;
+  },
   retest() {
-    let b = findRec(s.current).b;
-    Object.assign(s, {
-      fc: String(b.f),
-      m: b.m,
-      dead: Math.max(2, b.dt - 1),
-      researchTab: 0,
-      parent: s.current,
-      inject: "正常",
-    });
+    try {
+      Object.assign(s, planRetest(findRec(s.current), s.cursor));
+    } catch (e) {
+      toast(e.message);
+      return false;
+    }
   },
   excel() {
     let book = XLSX.utils.book_new();
@@ -1255,7 +1245,8 @@ Object.assign(actions, {
 });
 
 import { parse } from "./serial.mjs";
-let exampleRaw,
+let confirmation = null,
+  exampleRaw,
   port,
   deviceState = "未连接",
   serialData = "",
@@ -1307,16 +1298,19 @@ Object.assign(actions, {
   connect: guard(async () => {
     if (!navigator.serial) throw Error("请用电脑 Chrome 或 Edge 打开本机应用");
     if (port?.readable) throw Error("请先断开旧连接");
+    confirmation = null;
     port = await navigator.serial.requestPort();
     await port.open({ baudRate: 115200 });
     deviceState = "读回 " + (await exchange("?", /^V1,.*\n/));
   }),
   disconnect: guard(async () => {
+    confirmation = null;
     await port?.close();
     port = null;
     deviceState = "已断开，请用独立仪器确认板端运行";
   }),
   config: guard(async () => {
+    confirmation = null;
     let c = (s.setting || "a")[0],
       target = slots[c.charCodeAt(0) - 97];
     if (!target || !confirm("确认修改真板为 " + target.join(" / ") + " ？")) {
@@ -1325,32 +1319,43 @@ Object.assign(actions, {
     }
     let ack = await exchange(c, /^V1,.*\n/),
       read = await exchange("?", /^V1,.*\n/);
-    deviceState =
-      ack === read &&
-      read.startsWith(
-        "V1," +
-          target[0] +
-          "," +
-          Math.round(target[1] * 10) +
-          "," +
-          target[2] +
-          ",",
-      )
-        ? "读回一致 " + read
-        : "回读不一致，未确认";
+    confirmation = confirmedConfig(target, ack, read);
+    deviceState = confirmation ? "读回一致 " + read : "回读不一致，未确认";
   }),
   capture: guard(async () => {
-    if (!s.predict || !s.boardRev || !s.equipment)
+    if (
+      !confirmation ||
+      JSON.stringify(confirmation.target) !==
+        JSON.stringify(slots[(s.setting || "a").charCodeAt(0) - 97])
+    )
+      throw Error("先确认调参并核对回读");
+    if (!s.predict?.trim() || !s.boardRev?.trim() || !s.equipment?.trim())
       throw Error("先填板型、仪器与预测");
-    let raw = await exchange("!", /END,\d+\n/),
-      b = parse(raw);
-    if (s.records.some((r) => r.raw === raw)) throw Error("重复批次");
-    record("实测", b, raw);
-    Object.assign(s.records.at(-1), {
-      equipment: s.equipment,
-      inject: "TIM3 实板采集",
-    });
-    deviceState = "已存档 " + s.current + " · " + analyze(b).quality;
+    if (!port?.readable || busy) throw Error("请检查连接或等待上次请求结束");
+    const approved = confirmation;
+    let input;
+    try {
+      const raw = await exchange("!", /END,\d+\n/);
+      input = receive(raw, approved);
+    } catch (error) {
+      confirmation = null;
+      if (!serialData) throw error;
+      input = {
+        source: "异常",
+        raw: serialData,
+        reason: error.message,
+        inject: "串口中断",
+      };
+    }
+    const item = append(s, input);
+    if (item.source === "异常") confirmation = null;
+    deviceState =
+      "已存档 " +
+      item.id +
+      " · " +
+      (qualifies(item, "实测")
+        ? "时序完整，待独立仪器复核"
+        : item.reason || "异常，待核查");
   }),
   example() {
     let b = series(10, 0.8, 2);
@@ -1625,9 +1630,9 @@ function stats() {
       " / 10 · 已核外文 " +
       refs.filter((r) => r.foreign).length +
       " / 2。按正文汉字计，数字、标点、代码符号不计。" +
-      (s.records.some((r) => r.source === "实测")
+      (s.records.some((r) => qualifies(r, "实测"))
         ? "请复核测量证据。"
-        : "缺实测记录。"),
+        : "缺可核查的实测记录。"),
   );
 }
 function chapter() {
@@ -2561,13 +2566,16 @@ function archiveData() {
 }
 Object.assign(actions, {
   keepExample() {
-    if (s.records.some((r) => r.raw === exampleRaw))
-      return (toast("重复示例"), false);
     let old = s.predict;
     s.predict = "示例 · 仅供练习串口解码";
-    record("示例", parse(exampleRaw), exampleRaw);
-    s.records.at(-1).inject = "合成示例";
-    s.predict = old;
+    try {
+      append(s, receive(exampleRaw, null, "合成示例"));
+    } catch (e) {
+      toast(e.message);
+      return false;
+    } finally {
+      s.predict = old;
+    }
     s.kind = "全部";
     toast("示例已保存");
   },
@@ -2829,15 +2837,16 @@ document.addEventListener("change", async (e) => {
     if (!s.predict?.trim()) throw Error("请先写预测");
     let file = e.target.files[0];
     if (file.size > 80000) throw Error("超过单批大小");
-    let raw = (await file.text()).trim();
-    if (s.records.some((r) => r.raw === raw)) throw Error("重复批次，未再导入");
-    let b = parse(raw);
-    record("示例", b, raw);
-    s.records.at(-1).inject = "外部文件 · " + file.name;
+    const raw = await file.text();
+    const item = append(s, receive(raw, null, "外部文件 · " + file.name));
     s.kind = "全部";
     draw();
     save();
-    toast("已导入，来源保留为示例");
+    toast(
+      item.source === "异常"
+        ? "异常原帧已保留 · " + item.reason
+        : "已导入，来源保留为示例",
+    );
   } catch (err) {
     toast(err.message);
     e.target.value = "";
@@ -2875,10 +2884,7 @@ actions.audit = () => {
     }
     let r = findRec(src);
     if (src && !r) messages.push("未找到实验编号");
-    if (
-      body.includes("实测") &&
-      (!r || r.source !== "实测" || !r.b || analyze(r.b).quality !== "完整")
-    )
+    if (body.includes("实测") && !qualifies(r, "实测"))
       messages.push("正文涉及实测，但缺少可核查的完整实测记录");
     if (name === "实验与分析" && !src) messages.push("请链接至少一条实验");
     if (ref)
