@@ -590,4 +590,23 @@ aside button + button {
   }
 }
 
-#bench [data-board]:focus-visible rect { stroke: #ffd05a; stroke-width: 4; }
+#bench [data-board]:focus-visible rect {
+  stroke: #ffd05a;
+  stroke-width: 4;
+}
+
+#trace {
+  container-type: inline-size;
+}
+#plot text {
+  font-size: 18px;
+}
+#plot > g:last-child text {
+  font-size: 22px;
+}
+@container (max-width: 510px) {
+  #plot text,
+  #plot > g:last-child text {
+    font-size: 28px;
+  }
+}

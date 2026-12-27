@@ -371,15 +371,22 @@ function trace() {
       .map((i) => `M${60 + i * 320} 180 v-120 h${w} v120 h${320 - w}`)
       .join(" ");
   if (d === 0 || d === 1) path = "M60 " + (d ? 60 : 180) + " H700";
-  return `<svg id="plot" viewBox="0 0 735 243" aria-label="两个周期的 PWM 仿真波形"><defs><pattern id="grid" width="32" height="30" x="60" patternUnits="userSpaceOnUse"><path d="M32 0H0V30" fill="none" stroke="#394952"/></pattern><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#48edc6" stop-opacity=".18"/><stop offset="1" stop-color="#48edc6" stop-opacity=".01"/></linearGradient></defs>
+  const tickLabel = (value) => {
+    const v = num(value, 2);
+    if (v >= 1e6) return num(v / 1e6, 2) + " s";
+    if (v >= 1000) return num(v / 1000, 1) + " ms";
+    if (value < 1 && value > 0) return num(value * 1000, 1) + " ns";
+    return v + " μs";
+  };
+  return `<svg id="plot" viewBox="-42 -23 815 288" aria-label="两个周期的 PWM 仿真波形"><defs><pattern id="grid" width="32" height="30" x="60" patternUnits="userSpaceOnUse"><path d="M32 0H0V30" fill="none" stroke="#394952"/></pattern><linearGradient id="wash" x2="0" y2="1"><stop stop-color="#48edc6" stop-opacity=".18"/><stop offset="1" stop-color="#48edc6" stop-opacity=".01"/></linearGradient></defs>
 <path fill="url(#grid)" d="M60 0h640v210H60z"/><path stroke="#607680" stroke-dasharray="3 5" d="M60 60H700M60 180H700M380 0v210"/>
-<g fill="#a2b3bb" font-size="14"><text x="0" y="65">3.3 V</text><text x="14" y="185">0 V</text>${Array.from({ length: 5 }, (_, i) => `<text x="${60 + i * 160}" y="234" text-anchor="middle">${num((i * T) / 2, 2)} μs</text>`).join("")}</g>
+<g fill="#a2b3bb" font-size="14"><text x="47" y="68" text-anchor="end">3.3 V</text><text x="47" y="188" text-anchor="end">0 V</text>${Array.from({ length: 5 }, (_, i) => `<text x="${60 + i * 160}" y="243" text-anchor="middle">${tickLabel((i * T) / 2)}</text>`).join("")}</g>
 <path d="M60 60h${w}v120H60z M380 60h${w}v120H380z" fill="url(#wash)"/><path d="${path}" fill="none" stroke="#59e9be" stroke-width="3" stroke-linejoin="round"/>
-<path d="M${x} 34V206" stroke="#ff9769" stroke-dasharray="5 4"/><g transform="translate(${x} 60)"><circle r="13" fill="#ff7744" opacity=".22"/><circle r="7" fill="#ff7744" stroke="white" stroke-width="2"/><rect x="-36" y="-53" width="72" height="26" rx="5" fill="#fe8657"/><text y="-35" fill="#1d2529" text-anchor="middle" font-size="14">${num(d * T, 2)} μs</text></g></svg>
+<path d="M${x} 34V206" stroke="#ff9769" stroke-dasharray="5 4"/><g transform="translate(${x} 60)"><circle r="13" fill="#ff7744" opacity=".22"/><circle r="7" fill="#ff7744" stroke="white" stroke-width="2"/><rect x="-88" y="-77" width="176" height="42" rx="6" fill="#fe8657"/><text y="-47" fill="#1d2529" text-anchor="middle" font-size="14">${tickLabel(d * T)}</text></g></svg>
 <div class="meters">${[
     ["周期 T", num(T) + " μs"],
-    ["高电平 tₒₙ", num(T * d) + " μs"],
-    ["低电平 tₒff", num(T * (1 - d)) + " μs"],
+    ["高电平 t_on", num(T * d) + " μs"],
+    ["低电平 t_off", num(T * (1 - d)) + " μs"],
   ]
     .map(([a, b]) => `<div>${a}<strong>${b}</strong></div>`)
     .join("")}</div>${!d || d === 1 ? "恒定电平，没有可观测的周期边沿。" : ""}`;
@@ -549,14 +556,10 @@ let drag = false;
 function move(e) {
   let svg = $("#plot");
   if (!drag || !svg) return;
-  let r = svg.getBoundingClientRect();
-  s.duty = Math.max(
-    0,
-    Math.min(
-      100,
-      Math.round((((e.clientX - r.left) * 735) / r.width - 60) / 3.2),
-    ),
+  const point = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+    svg.getScreenCTM().inverse(),
   );
+  s.duty = Math.max(0, Math.min(100, Math.round((point.x - 60) / 3.2)));
   live("duty");
 }
 document.addEventListener("pointerdown", (e) => {

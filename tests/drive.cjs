@@ -410,6 +410,7 @@ const journeys = {
     await see("60 μs");
     await fill("频率 (Hz)", 0);
     await see("频率必须大于 0");
+    assert.equal(await p.getByLabel("两个周期的 PWM 仿真波形").count(), 0);
     await fill("频率 (Hz)", 10000);
     await fill("占空比 (%)", 63);
     await see("63 μs");
@@ -470,8 +471,39 @@ const journeys = {
     for (let width of [1440, 820, 390]) {
       await p.setViewportSize({ width, height: 900 });
       await shot("screen" + width);
+      const chart = p.getByLabel("两个周期的 PWM 仿真波形");
+      const readable = await chart.evaluate((svg) => {
+        const area = svg.getBoundingClientRect();
+        return [...svg.querySelectorAll("text")].every((t) => {
+          const r = t.getBoundingClientRect();
+          return (
+            r.height >= 10 &&
+            r.left >= area.left - 1 &&
+            r.right <= area.right + 1 &&
+            r.top >= area.top - 1 &&
+            r.bottom <= area.bottom + 1
+          );
+        });
+      });
+      assert(
+        readable,
+        "waveform labels clipped or below 10 CSS pixels at " + width,
+      );
       await field("拖动占空比").press("ArrowRight");
       await see("51 μs");
+      const marker = await chart.locator("circle").first().boundingBox();
+      const bounds = await chart.boundingBox();
+      await p.mouse.move(
+        marker.x + marker.width / 2,
+        marker.y + marker.height / 2,
+      );
+      await p.mouse.down();
+      await p.mouse.move(
+        bounds.x + (bounds.width * (42 + 60 + 240)) / 815,
+        marker.y,
+      );
+      await p.mouse.up();
+      await see("75 μs");
       await click("复位");
     }
   },
