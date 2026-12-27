@@ -1,0 +1,83 @@
+BEGIN branch
+doctor http://127.0.0.1:49628 %USERPROFILE%\AppData\Local\Temp\spwm-Fdp6IY 27388 159.0.8154.113
+click 研究档案
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+observed 快照 1 项
+click 确认恢复
+observed 已保存
+fill 实验预测 length=6
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+click 确认恢复
+observed 已保存
+observed 改做的第二条
+PASS branch
+cleanup true
+BEGIN crossPreview
+doctor http://127.0.0.1:52007 %USERPROFILE%\AppData\Local\Temp\spwm-g5T2Ul 25852 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=3
+observed 已保存
+click 导出备份
+fill 学习笔记 length=3
+observed 已保存
+observed 即将恢复
+click 版本历史
+observed 版本乙
+click 关闭 ×
+click 确认恢复
+observed 已保存
+PASS crossPreview
+cleanup true
+BEGIN backup
+doctor http://127.0.0.1:53225 %USERPROFILE%\AppData\Local\Temp\spwm-WghSi9 27180 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=5
+click 导出备份
+fill 学习笔记 length=3
+click 确认恢复
+observed 已保存
+PASS backup
+cleanup true
+BEGIN archive
+doctor http://127.0.0.1:54693 %USERPROFILE%\AppData\Local\Temp\spwm-6Pnz0O 24296 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存示例记录
+click 实验记录
+observed 示例
+fill 实验预测 length=2
+click 保存理论推导
+observed 理论
+click 条件矩阵
+click 选取 11
+fill 实验预测 length=5
+click 记录仿真
+click 重放最新
+observed 存在风险
+observed 未定
+observed Δt
+click 保存游标
+observed 游标已记录
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+observed 实验快照
+click 关闭 ×
+click 选择移交材料
+click 导出所选
+PASS archive
+cleanup true
+PASS branch crossPreview backup archive count 4 proof <workspace>\outputs\Proof\1798375317810-branch-crossPreview-backup-archive

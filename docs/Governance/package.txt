@@ -1,0 +1,41 @@
+LightTrace-0.4-Windows.zip 92989144
+File equality OK
+CMD, UTF-8 data dir, ready, blank DB, compiler OK 返回值 100
+d 图表编号格式
+click 关闭 ×
+PASS progress
+cleanup true
+BEGIN signals
+doctor http://127.0.0.1:58610 %USERPROFILE%\AppData\Local\Temp\spwm-qbK1OI 31280 159.0.8154.113
+click 三相仿真
+click 单位圆与三相
+fill 调制比 m length=3
+observed 10 → +1
+observed 01 → −1
+observed 00 → 0
+click 频谱练习
+observed 非整周期
+observed 50 Hz
+click 研究档案
+click 实验记录
+fill 实验预测 length=4
+fill 调制比 m length=3
+fill 死区 (μs) length=1
+click 记录仿真
+click 重放最新
+observed 表项 600
+observed 表项 600
+observed 表项 600
+observed 表项 600
+observed 表项 600
+fill 游标 A (μs) length=1
+fill 游标 B (μs) length=1
+click 保存游标
+observed 已保存
+observed Δt 2 μs
+observed 表项 600
+PASS signals
+cleanup true
+PASS all count 31 proof <workspace>\work\交付复验 0w27zkzg\Proof\1798376121997-all
+
+Cleaned verification directory. Proof retained.

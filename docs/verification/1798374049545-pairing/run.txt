@@ -1,0 +1,12 @@
+doctor http://127.0.0.1:62344 %USERPROFILE%\AppData\Local\Temp\spwm-HL1Sxz 27772 159.0.8154.113
+click 档案与设置
+fill 学习笔记 电脑笔记
+click 开启配对
+observed 已保存
+click 接收笔记
+observed 平板笔记
+FAIL AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 1
+
+cleanup true proof <workspace>\outputs\Proof\1798374049545-pairing

@@ -1,0 +1,48 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: 01 / PWM FOUNDATION
+  - heading "波形实验室" [level=1]
+  - button "入门"
+  - button "专业"
+  - button "答辩"
+  - button "开关与波形"
+  - button "计数追踪"
+  - button "独立挑战"
+  - button "故障复盘"
+  - heading "为什么测到 5 kHz？" [level=2]
+  - button "开始故障演练"
+  - button "复测修复"
+  - text: 故障时 5000 Hz · ARR 7200 → 修复后 10000 Hz · ARR 3600
+  - img "计数轨迹": ARR = 3600 峰顶 0 谷底更新 PWM1 · 生效比较值 1800
+  - paragraph: 在计数追踪里注入故障。先记录预期和实际频率，检查上下计数是否各走了一遍。
+  - text: 我的假设
+  - textbox "我的假设":
+    - /placeholder: ""
+    - text: 计数峰值翻倍
+  - button "回到计数追踪"
+  - group: 提示 1 先比较一个周期有几段。
+  - group: 提示 2 检查实际 ARR 是否翻倍。
+  - group: 提示 3 在 72 MHz、PSC=0 时恢复 ARR=3600，对照 5 → 10 kHz。
+  - text: 复测后，向评委解释为什么要除以 2
+  - textbox "复测后，向评委解释为什么要除以 2":
+    - /placeholder: ""
+  - button "继续追问"
+- status

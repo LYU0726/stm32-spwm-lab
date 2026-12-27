@@ -1,0 +1,52 @@
+BEGIN shortNote
+doctor http://127.0.0.1:60400 %USERPROFILE%\AppData\Local\Temp\spwm-FyLS5b 30696 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+click 撤销配对
+observed 笔记副本
+click 只合并笔记
+click 合入笔记
+observed 已保存
+PASS shortNote
+cleanup true
+BEGIN pairing
+doctor http://127.0.0.1:63128 %USERPROFILE%\AppData\Local\Temp\spwm-DjI397 17412 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+observed 平板笔记
+click 合入笔记
+click 撤销配对
+observed 已保存
+click 答辩训练
+observed 反例
+fill 我的回答 length=11
+click 提交回答
+observed 12 kHz
+click 重新练习
+observed 现场操作
+click 档案与设置
+click 版本历史
+observed 版本差异
+click 关闭 ×
+PASS pairing
+cleanup true
+BEGIN services
+doctor http://127.0.0.1:65239 %USERPROFILE%\AppData\Local\Temp\spwm-n6rXHQ 27076 159.0.8154.113
+click 档案与设置
+click 预览发送
+observed 没有发送
+click 关闭 ×
+click 开启配对
+observed 撤销配对
+click 撤销配对
+observed 已撤销
+revoked pairing rejected
+PASS services
+cleanup true
+PASS shortNote pairing services count 3 proof <workspace>\outputs\Proof\1798375299755-shortNote-pairing-services

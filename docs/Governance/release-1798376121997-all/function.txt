@@ -1,0 +1,64 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: 02 / C WORKSHOP
+  - heading "编程工坊" [level=1]
+  - button "离线 C 练习"
+  - button "比较值实训"
+  - button "指针与缓冲"
+  - heading "写一个根据占空比求 CCR 的函数" [level=2]
+  - paragraph: 输入 arr 为 1～60000，duty 为 0～100 的整数，返回向下取整的比较值。题目使用中心对齐，使用 int，先乘再除。保持函数名和两个参数不变。
+  - button "填空"
+  - button "独写"
+  - button "参考实现"
+  - text: 比较值函数
+  - textbox "比较值函数":
+    - /placeholder: ""
+    - text: "int compare(int arr, int duty){ return arr * duty / 100; }"
+  - button "验证函数"
+  - text: 4 / 4 · 参考后练习
+  - table:
+    - rowgroup:
+      - row "ARR 百分比 预期 编译实得":
+        - columnheader "ARR"
+        - columnheader "百分比"
+        - columnheader "预期"
+        - columnheader "编译实得"
+      - row "3600 75 2700 返回值 2700":
+        - cell "3600"
+        - cell "75"
+        - cell "2700"
+        - cell "返回值 2700"
+      - row "4500 63 2835 返回值 2835":
+        - cell "4500"
+        - cell "63"
+        - cell "2835"
+        - cell "返回值 2835"
+      - row "3000 0 0 返回值 0":
+        - cell "3000"
+        - cell "0"
+        - cell "0"
+        - cell "返回值 0"
+      - row "3600 100 3600 返回值 3600":
+        - cell "3600"
+        - cell "100"
+        - cell "3600"
+        - cell "返回值 3600"
+- status

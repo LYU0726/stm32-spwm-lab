@@ -1,0 +1,30 @@
+- banner:
+  - button "菜单"
+  - text: 三相 SPWM 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: 02 / C WORKSHOP
+  - heading "编程工坊" [level=1]
+  - button "离线 C 练习"
+  - button "比较值实训"
+  - button "指针与缓冲"
+  - heading "01 计算一个周期" [level=2]
+  - paragraph: 把频率 10000 改为 8000，再运行。int 表示整数，等号把结果存进变量，return 交回答案。整数相除会截掉小数。
+  - text: C 源码
+  - textbox "C 源码":
+    - /placeholder: ""
+    - text: "int run(void){ int hz = 10000; return 1000000 / hz; }"
+  - button "编译运行"
+  - text: 等待编译 Clang 18 → WebAssembly · 无设备或文件导入 · 内存上限 1 MiB · 运行限时 700 ms。纯计算 C，入口 int run(void)。越界等未定义行为不可依赖。
+  - heading "02 从比例到比较值" [level=2]
+  - paragraph: 把 75% 写成整数 75。先乘再除，才能保留精度。对比这两种写法。
+  - button "先乘再除"
+  - button "先除再乘"
+  - button "从空白独写"
+  - button "数组与指针"
+  - text: 当前是自由编辑模式，单步仅支持三个预置程序。
+  - button "单步"
+  - button "回退"
+  - paragraph: 教学模型仅跟踪内置示例。编辑后请使用真实编译。内存按小端表示，B0 是最低字节。
+- status

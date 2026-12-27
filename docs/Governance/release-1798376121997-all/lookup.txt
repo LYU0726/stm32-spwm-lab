@@ -1,0 +1,88 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 04
+  - heading "三相仿真" [level=1]
+  - button "单位圆与三相"
+  - button "查表与死区"
+  - button "频谱练习"
+  - heading "每次走几个表项？" [level=2]
+  - paragraph: 网页用正弦值直接舍入，误差不超过半拍。固件有两次量化，先把正弦乘 10000 取整，再计算比较值。8、10、12 kHz 和四档调制比下，固件函数与理想值的差小于 0.61 拍。这不包含硬件误差。
+  - paragraph: 50 Hz 的一轮是 20 ms。每轮 N = 10000 ÷ 50 = 200 个载波。2400 ÷ N = 12。加到表尾时用 % 2400 取余。
+  - text: 序号 199 表项 2388 / 1588 / 788 本周期 CCR 1755 / 576 / 3069 写入下一周期 1800 / 553 / 3047 ARR 3600 计数量化 ≤ 0.5 tick A/B/C 起点 0、1600、800。先预装载，再同时生效。
+  - heading "死区 · 先关后开" [level=3]
+  - paragraph: 每次换向先关闭旧输出，等一小段时间再打开另一侧，防止同时导通。tDTS = 1 / 72 MHz，CKD = 0。编码最高位为 0 时直接计数。前缀 10、110、111 时，分别将低位数值加 64、32、32 后乘 2、8、16。
+  - table:
+    - rowgroup:
+      - row "目标 μs DTG 时钟数 偏差 μs":
+        - columnheader "目标 μs"
+        - columnheader "DTG"
+        - columnheader "时钟数"
+        - columnheader "偏差 μs"
+      - row "2 0x88 144 0":
+        - cell "2"
+        - cell "0x88"
+        - cell "144"
+        - cell "0"
+      - row "3 0xAC 216 0":
+        - cell "3"
+        - cell "0xAC"
+        - cell "216"
+        - cell "0"
+      - row "4 0xC4 288 0":
+        - cell "4"
+        - cell "0xC4"
+        - cell "288"
+        - cell "0"
+      - row "5 0xCD 360 0":
+        - cell "5"
+        - cell "0xCD"
+        - cell "360"
+        - cell "0"
+  - text: 当前 0x88 · 最窄理想脉冲 10 μs · 有余量
+  - paragraph: 死区占比 2%。相等只是临界，先排除覆盖和丢帧，再缩短死区复测相同表项。
+  - button "导出整周期"
+  - paragraph
+  - heading "实验输入" [level=2]
+  - text: 载波 (kHz)
+  - combobox "载波 (kHz)":
+    - option "8"
+    - option "10" [selected]
+    - option "12"
+  - text: 调制比 m
+  - spinbutton "调制比 m": "0.8"
+  - text: 死区 (μs)
+  - spinbutton "死区 (μs)": "2"
+  - text: 相角 (°)
+  - slider "相角 (°)": "0"
+  - text: 假设母线 Udc (V)
+  - spinbutton "假设母线 Udc (V)": "1"
+  - text: 载波序号
+  - spinbutton "载波序号": "199"
+  - text: 故障注入
+  - combobox "故障注入":
+    - option "正常" [selected]
+    - option "交换 B/C"
+    - option "过捕获"
+    - option "丢帧"
+    - option "半周期更新"
+  - text: 只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。
+  - button "进入研究档案"
+- status

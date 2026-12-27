@@ -1,0 +1,22 @@
+BEGIN assisted
+doctor http://127.0.0.1:50951 %USERPROFILE%\AppData\Local\Temp\spwm-zN0c0u 30648 159.0.8154.113
+click 独立挑战
+click 查看提示
+click 关闭 ×
+fill 高电平时间 (μs) length=2
+fill 我的解释 length=9
+click 提交挑战
+click 提交挑战
+observed 已保存
+FAIL assisted TimeoutError: locator.waitFor: Timeout 4500ms exceeded.
+Call log:
+[2m  - waiting for getByText('独立计算通过 0 组').filter({ visible: true }).first() to be visible[22m
+
+cleanup true
+BEGIN keyboard
+doctor http://127.0.0.1:58546 %USERPROFILE%\AppData\Local\Temp\spwm-DuXz76 9060 159.0.8154.113
+click 计数追踪
+observed 峰顶转向
+FAIL keyboard AssertionError [ERR_ASSERTION]: lost pause focus
+cleanup true
+FAILED assisted keyboard count 2 proof <workspace>\outputs\Proof\1798375059919-assisted-keyboard

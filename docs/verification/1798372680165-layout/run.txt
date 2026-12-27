@@ -1,0 +1,7 @@
+doctor http://127.0.0.1:64110 %USERPROFILE%\AppData\Local\Temp\spwm-L9RNi8 28784 159.0.8154.113
+observed 51 μs
+click 复位
+observed 51 μs
+click 复位
+FAIL AssertionError [ERR_ASSERTION]: horizontal overflow screen390
+cleanup true proof <workspace>\outputs\Proof\1798372680165-layout

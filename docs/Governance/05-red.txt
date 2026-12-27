@@ -1,0 +1,28 @@
+BEGIN conflict
+doctor http://127.0.0.1:60327 %USERPROFILE%\AppData\Local\Temp\spwm-FY16QG 12608 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=3
+observed 已保存
+click 导出备份
+fill 学习笔记 length=6
+observed 已保存
+observed 即将恢复
+click 确认恢复
+observed 先导出本页再刷新
+FAIL conflict AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'旧文件' !== '待导出的本页'
+ Failed to load resource: the server responded with a status of 409 (Conflict)
+cleanup true
+BEGIN malformed
+doctor http://127.0.0.1:62700 %USERPROFILE%\AppData\Local\Temp\spwm-naD7nN 27028 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=2
+observed 已保存
+click 导出备份
+FAIL malformed TimeoutError: locator.waitFor: Timeout 4500ms exceeded.
+Call log:
+[2m  - waiting for getByText('校验失败').filter({ visible: true }).first() to be visible[22m
+
+cleanup true
+FAILED conflict malformed count 2 proof <workspace>\outputs\Proof\1798375519019-conflict-malformed

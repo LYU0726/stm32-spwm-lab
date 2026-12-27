@@ -1,0 +1,47 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 保存中
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 04
+  - heading "三相仿真" [level=1]
+  - button "单位圆与三相"
+  - button "查表与死区"
+  - button "频谱练习"
+  - heading "把波形拆成三个音高" [level=2]
+  - paragraph: 每秒采样 10 000 次，用 200 点装下 20 ms。把每个采样值分别乘以参考正弦和余弦，同频项累加，其他整周期项相互抵消。
+  - article:
+    - img "周期图": 0 ms 10 ms 20 ms
+    - paragraph: 50 Hz 峰值 1 有效值 0.707
+    - progressbar
+    - paragraph: 150 Hz 峰值 0.25 有效值 0.177
+    - progressbar
+    - paragraph: 250 Hz 峰值 0.1 有效值 0.071
+    - progressbar
+  - paragraph: Xₖ = Σ xⱼ exp(−i2πkj/N)，正频率峰值 2|Xₖ|/N（直流和奈奎斯特点除外）。非整周期会泄漏，缺样不能直接代零。
+  - group: 手算四个点 [0, 1, 0, −1] k = 1 的权重为 1, −i, −1, i。乘积和为 −2i，峰值 2 × 2 / 4 = 1。单一正弦有效值为峰值除以 √2。
+  - heading "实验输入" [level=2]
+  - text: 采样点数
+  - spinbutton "采样点数": "200"
+  - text: 三次谐波幅值
+  - slider "三次谐波幅值": "0.25"
+  - text: 三次谐波相位 (°)
+  - slider "三次谐波相位 (°)": "0"
+  - text: 只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。
+  - button "进入研究档案"
+- status

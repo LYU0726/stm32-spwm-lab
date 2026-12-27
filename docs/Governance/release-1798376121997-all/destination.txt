@@ -1,0 +1,63 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 05
+  - heading "研究档案" [level=1]
+  - button "实验记录"
+  - button "条件矩阵"
+  - button "示波器"
+  - button "设备接入"
+  - heading "实板待验证 · USART2 / 115200 / 8N1" [level=2]
+  - paragraph: 仅接 3.3 V 逻辑。断电后核对 PA8 → PA6、PB13 → PB0、公共地以及 PA2 → RX、PA3 ← TX。使用工程 16～18，先连接并读回配置。
+  - button "选择串口"
+  - button "断开"
+  - button "载入示例批次"
+  - text: 未连接 目标组合 · kHz / m / μs
+  - combobox "目标组合 · kHz / m / μs":
+    - option "a 10 / 0.4 / 2" [selected]
+    - option "b 10 / 0.6 / 2"
+    - option "c 10 / 0.8 / 2"
+    - option "d 10 / 0.9 / 2"
+    - option "e 10 / 0.9 / 2"
+    - option "f 10 / 0.9 / 3"
+    - option "g 10 / 0.9 / 4"
+    - option "h 10 / 0.9 / 5"
+    - option "i 8 / 0.9 / 5"
+    - option "j 10 / 0.9 / 5"
+    - option "k 12 / 0.9 / 5"
+  - button "确认调参"
+  - text: 板型 / 版次 / 购买来源
+  - textbox "板型 / 版次 / 购买来源"
+  - text: 仪器、时间基准与预登记允差
+  - textbox "仪器、时间基准与预登记允差"
+  - text: 实验预测
+  - textbox "实验预测":
+    - /placeholder: ""
+  - button "采集整周期"
+  - text: 等待原始帧
+  - button "保存原始帧"
+  - paragraph: 实测只采 A、AN。仅在相邻 AN 下降沿的间隔与同源时钟推算值逐拍一致时通过连续性检查，任何偏差先记未定。TIM3 计数器按 65536 回绕，按相邻边沿差复原，横轴首个边沿以比较值定位，绝对相位需仪器核对。异常批次不能用于定论。
+  - text: 断开串口后的独立仪器观察
+  - textbox "断开串口后的独立仪器观察":
+    - /placeholder: ""
+  - text: 重新上电后的独立仪器观察
+  - textbox "重新上电后的独立仪器观察":
+    - /placeholder: ""
+- status

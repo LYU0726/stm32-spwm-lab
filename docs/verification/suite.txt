@@ -1,0 +1,17 @@
+✔ isolated C, new input, invalid constructs, overflow (939.2774ms)
+✔ measure extrema, exclude questionable timing, model does not invent a measurement (2.4889ms)
+✔ a missing index cannot look complete (0.5905ms)
+✔ period, width, phases and active compares (8.7142ms)
+✔ dead time and counter wrap (0.2031ms)
+✔ harmonics and missing samples (7.3344ms)
+✔ overcapture, loss and matrix (0.6668ms)
+✔ serial raw ticks wrap, flags, rejection (7.8912ms)
+✔ optional AI: approval, local stub, failure and delete (6139.3844ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6290.583

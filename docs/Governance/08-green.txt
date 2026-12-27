@@ -1,0 +1,46 @@
+BEGIN layout
+doctor http://127.0.0.1:52597 %USERPROFILE%\AppData\Local\Temp\spwm-3yYOvY 28808 159.0.8154.113
+click 波形实验室
+click 开关与波形
+click 复位
+observed 51 μs
+observed 75 μs
+click 复位
+observed 51 μs
+observed 75 μs
+click 复位
+observed 51 μs
+observed 75 μs
+click 复位
+PASS layout
+cleanup true
+BEGIN pwm
+doctor http://127.0.0.1:53781 %USERPROFILE%\AppData\Local\Temp\spwm-F34BBO 30116 159.0.8154.113
+click 波形实验室
+fill 占空比 (%) length=2
+observed 75 μs
+fill 频率 (Hz) length=5
+observed 60 μs
+fill 频率 (Hz) length=1
+observed 频率必须大于 0
+fill 频率 (Hz) length=5
+fill 占空比 (%) length=2
+observed 63 μs
+click 专业
+click 占空比
+click 频率
+click 计数追踪
+observed 10 kHz
+click 下一事件
+observed 预装载
+click 注入减半故障
+observed 5 kHz
+click 修复计数周期
+click 独立挑战
+fill 高电平时间 (μs) length=2
+fill 我的解释 length=13
+click 提交挑战
+observed 计算正确
+PASS pwm
+cleanup true
+PASS layout pwm count 2 proof <workspace>\outputs\Proof\1798376040479-layout-pwm

@@ -1,0 +1,70 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 06
+  - heading "工程课程" [level=1]
+  - heading "工程 18 · 独立联调" [level=2]
+  - button "教学"
+  - button "练习"
+  - button "挑战"
+  - button "参考"
+  - paragraph: 上位机只用于调参与取数。断开串口后定时器继续运行，断电重启后按固件默认参数开始。
+  - text: 核对下面的配置，再查看完整源码。先断开通信，再独立断电上电。两次都用外部仪器观察。
+  - paragraph: 断电回接 PA8 → PA6，PB13 → PB0，USART2 与下载器共地。HSE 8 MHz × 9 → 72 MHz。
+  - text: "#define STAGE 18 #define BLINK 500 #define DUTY 75 #define AMP 8 #include \"lab.c\""
+  - group: 排查与复测 重连先发问号，记录重启前后的默认值差异。
+  - heading "脱机 · 复位默认值" [level=3]
+  - paragraph: 像断开显示器，控制器仍需独立供电。
+  - paragraph: 参考工程重启后默认载波是几 kHz？
+  - text: 本课答案
+  - spinbutton "本课答案"
+  - button "核对本课"
+  - button "逐项验收"
+  - text: 参考推导 reset 调用 setup(10, AMP, 2)，随后才轮询串口。
+  - paragraph: 复核位置 RCC 复位、启动向量及 reset 函数 · 硬件以 ST 手册和实际板版次为准。
+  - text: 我的操作、预测和结果
+  - textbox "我的操作、预测和结果":
+    - /placeholder: ""
+  - text: Clang 18 · ARM Cortex-M3 · TIM1 · 已编译 6272 B · 真板待验证
+  - button "进入对应实验"
+  - button "首次烧录向导"
+  - heading "本地工程目录" [level=2]
+  - paragraph: firmware / p18-3.c 选择阶段和常量。lab.c 是共享的裸机程序，lut.h 是正弦表，f103.ld 规定代码和内存的位置。各版本共用运行逻辑。实板待验证。
+  - group: 查看 STM32 完整程序
+  - heading "18 项工程" [level=2]
+  - button "01 点灯"
+  - button "02 闪烁"
+  - button "03 串口"
+  - button "04 定时中断"
+  - button "05 固定 PWM"
+  - button "06 可调 PWM"
+  - button "07 中心对齐"
+  - button "08 正弦表"
+  - button "09 单路 SPWM"
+  - button "10 三相"
+  - button "11 互补"
+  - button "12 死区"
+  - button "13 输入捕获"
+  - button "14 死区测量"
+  - button "15 缓冲上传"
+  - button "16 上位机"
+  - button "17 对照实验"
+  - button "18 独立联调"
+- status

@@ -1,0 +1,50 @@
+- banner:
+  - button "菜单"
+  - text: 三相 SPWM 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: 01 / PWM FOUNDATION
+  - heading "波形实验室" [level=1]
+  - button "入门"
+  - button "专业"
+  - button "答辩"
+  - button "开关与波形"
+  - button "计数追踪"
+  - button "独立挑战"
+  - button "故障复盘"
+  - article:
+    - emphasis: CH 1
+    - text: PWM 输出 ● 仿真运行中
+    - img "两个周期的 PWM 仿真波形": 3.3 V 0 V 0 μs 50 μs 100 μs 150 μs 200 μs 50 μs
+    - text: 周期 T
+    - strong: 100 μs
+    - text: 高电平 t_on
+    - strong: 50 μs
+    - text: 低电平 t_off
+    - strong: 50 μs
+  - heading "参数调节 复位" [level=2]:
+    - text: 参数调节
+    - button "复位"
+  - text: 频率 (Hz)
+  - spinbutton "频率 (Hz)": "10000"
+  - text: 占空比 (%)
+  - spinbutton "占空比 (%)": "50"
+  - slider "拖动占空比": "50"
+  - text: 0% 常关 拖动波形上的橙点 常开 100% STEP 01 / 04
+  - heading "从一盏灯理解 PWM" [level=2]
+  - paragraph: 把开关反复打开、关上。每一轮都一样长，亮的时间越久，看起来就越亮。
+  - img: 3.3 V
+  - button "切换开关"
+  - text: 低电平 · 0 V 开关预测
+  - textbox "开关预测":
+    - /placeholder: 闭合开关，会发生什么？
+  - paragraph:
+    - text: 上面是一次开关。左侧波形把它反复播放。试着将
+    - button "占空比"
+    - text: 调到 75%，观察高电平的宽度。
+  - text: 高电平时间 = 周期 × 占空比 100 μs × 50% = 50 μs
+  - button "零基础起点"
+  - text: 灯是类比，真实亮度也受驱动和视觉响应影响。请勿直接用引脚带灯。
+  - button "下一步 计数追踪"
+- status

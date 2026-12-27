@@ -1,0 +1,389 @@
+doctor http://127.0.0.1:53199 %USERPROFILE%\AppData\Local\Temp\spwm-6l1Hzw 28808 159.0.8154.113
+fill 开关预测 闭合后会亮
+click 切换开关
+observed 高电平 · 3.3 V
+observed 已保存
+doctor http://127.0.0.1:54494 %USERPROFILE%\AppData\Local\Temp\spwm-6l1Hzw 26828 159.0.8154.113
+observed 高电平 · 3.3 V
+click 波形实验室
+fill 占空比 (%) 75
+observed 75 μs
+fill 频率 (Hz) 12500
+observed 60 μs
+fill 频率 (Hz) 0
+observed 频率必须大于 0
+fill 频率 (Hz) 10000
+fill 占空比 (%) 63
+observed 63 μs
+click 专业
+click 占空比
+click 频率
+click 计数追踪
+observed 10 kHz
+click 下一事件
+observed 预装载
+click 注入减半故障
+observed 5 kHz
+click 修复计数周期
+click 独立挑战
+fill 高电平时间 (μs) 63
+fill 我的解释 周期乘占空比得到高电平时间
+click 提交挑战
+observed 计算正确
+click 编程工坊
+click 编译运行
+observed 返回值 100
+fill C 源码 int run(void){return 240 / 3;}
+click 编译运行
+observed 返回值 80
+fill C 源码 int run(void){return ;+;}
+click 编译运行
+observed lesson.c:1
+fill C 源码 int run(void){while(1){} return 0;}
+click 编译运行
+observed 运行超时
+click 接线实验台
+click 检查接线
+observed 缺公共地
+click 补齐地线
+click 检查接线
+observed 虚拟检查通过
+click 识别引脚
+click PA8
+observed TIM1_CH1
+click 采购清单
+observed 预算
+click 波形实验室
+click 开关与波形
+click 复位
+observed 51 μs
+click 复位
+observed 51 μs
+click 复位
+observed 51 μs
+click 复位
+click 三相仿真
+fill 调制比 m 0.8
+fill 相角 (°) 90
+observed 90%
+click 研究档案
+click 记录仿真
+observed 请先写预测
+fill 实验预测 调制比增大时峰值增大
+click 记录仿真
+observed R001
+observed 已保存
+observed R001
+observed 实测待验证
+click 重放 R001
+observed 表项
+click 工程课程
+click 18 独立联调
+click 参考
+observed TIM1
+observed 已编译
+click 研究档案
+click 设备接入
+click 载入示例批次
+observed 示例
+click 学习地图
+fill 今天可用分钟 30
+observed 30 / 30 分钟
+fill 章节正文 学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学
+observed 9999 / 10000
+fill 章节正文 学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学学
+observed 10000 / 10000
+click 答辩训练
+fill 我的回答 先检查过捕获
+click 提交回答
+observed 为什么要复测
+click 档案与设置
+fill 学习笔记 断电再接线
+click 导出备份
+fill 学习笔记 新笔记
+click 确认恢复
+observed 已保存
+click 档案与设置
+click 预览发送
+observed 没有发送
+click 关闭 ×
+click 开启配对
+observed 撤销配对
+click 撤销配对
+observed 已撤销
+revoked pairing rejected
+touch 390 波形实验室
+touch 390 编程工坊
+touch 390 接线实验台
+touch 390 三相仿真
+touch 390 研究档案
+touch 390 工程课程
+touch 390 学习地图
+touch 390 论文工作台
+touch 390 答辩训练
+touch 390 档案与设置
+touch 820 波形实验室
+touch 820 编程工坊
+touch 820 接线实验台
+touch 820 三相仿真
+touch 820 研究档案
+touch 820 工程课程
+touch 820 学习地图
+touch 820 论文工作台
+touch 820 答辩训练
+touch 820 档案与设置
+click 学习地图
+click 零基础起点
+observed 二进制
+click 关闭 ×
+click 虚拟接线
+observed 可拖动
+click 识别引脚
+observed 引脚模型
+click 编程工坊
+click 数组与指针
+click 移除回绕
+observed 首次越界
+click 恢复回绕
+observed 2388 → 0
+click 波形实验室
+click 计数追踪
+click 下一事件
+click 接线实验台
+click 识别引脚
+observed Avandalen
+click 工程课程
+click 09 单路 SPWM
+click 逐项验收
+observed 20 项
+observed 缺少证据
+click 关闭 ×
+click 练习
+fill 本课答案 0
+click 核对本课
+observed 回答正确
+click 研究档案
+click 实验记录
+fill 实验预测 检验临界
+click 记录仿真
+click 条件矩阵
+click 导出 Excel
+click 档案与设置
+click 导出研究档案
+observed 校验失败
+click 波形实验室
+click 开关与波形
+fill 占空比 (%) 0
+observed 恒定电平
+fill 占空比 (%) 100
+observed 恒定电平
+click 接线实验台
+click 虚拟接线
+click 复位案例
+click 补齐地线
+click 添加接线
+click 检查接线
+observed 电平不符
+click 板.GND—串.5V ×
+click 添加接线
+click 检查接线
+observed 供电冲突
+click 板.GND—下载.供电 ×
+click 添加接线
+click 检查接线
+observed 复用冲突
+click 板.GND—板.PA9 ×
+click 档案与设置
+click 应用设置
+click 接线实验台
+click 识别引脚
+click PB0
+observed TIM3_CH3
+click 三相仿真
+click 查表与死区
+observed 0xCD
+click 频谱练习
+observed 有效值
+click 论文工作台
+fill 文献题名 测试文献1
+fill DOI 或完整出处 示例1
+click 登记文献
+fill 文献题名 测试文献2
+fill DOI 或完整出处 示例2
+click 登记文献
+fill 文献题名 测试文献3
+fill DOI 或完整出处 示例3
+click 登记文献
+fill 文献题名 测试文献4
+fill DOI 或完整出处 示例4
+click 登记文献
+fill 文献题名 测试文献5
+fill DOI 或完整出处 示例5
+click 登记文献
+fill 文献题名 测试文献6
+fill DOI 或完整出处 示例6
+click 登记文献
+fill 文献题名 测试文献7
+fill DOI 或完整出处 示例7
+click 登记文献
+fill 文献题名 测试文献8
+fill DOI 或完整出处 示例8
+click 登记文献
+fill 文献题名 测试文献9
+fill DOI 或完整出处 示例9
+click 登记文献
+observed 已核文献 9 / 10 · 已核外文 1 / 2
+fill 文献题名 测试文献10
+fill DOI 或完整出处 示例10
+click 登记文献
+observed 已核文献 10 / 10 · 已核外文 2 / 2
+fill 文献题名 测试文献1
+fill DOI 或完整出处 示例1
+click 登记文献
+observed 出处缺失或重复
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存示例记录
+click 实验记录
+observed 示例
+fill 实验预测 相减
+click 保存理论推导
+observed 理论
+click 条件矩阵
+click 选取 11
+fill 实验预测 会出现风险
+click 记录仿真
+click 重放最新
+observed 存在风险
+observed 未定
+observed Δt
+click 保存游标
+observed 游标已记录
+click 档案与设置
+click 快照恢复
+observed 实验快照
+click 关闭 ×
+click 选择移交材料
+click 导出所选
+click 档案与设置
+fill 学习笔记 电脑笔记
+click 开启配对
+observed 已保存
+click 接收笔记
+observed 平板笔记
+click 合入笔记
+click 撤销配对
+click 答辩训练
+observed 反例
+fill 我的回答 死区是为了防止同时导通
+click 提交回答
+observed 12 kHz
+click 重新练习
+observed 现场操作
+click 档案与设置
+click 版本历史
+observed 版本差异
+click 关闭 ×
+click 编程工坊
+click 比较值实训
+click 参考实现
+click 验证函数
+observed 4 / 4
+click 波形实验室
+click 故障复盘
+click 开始故障演练
+observed 5000 Hz
+fill 我的假设 计数峰值翻倍
+click 复测修复
+observed 10000 Hz
+click 学习地图
+click PWM 通关清单
+observed 18 个环节
+observed 待硬件验证
+click 关闭 ×
+click 三相仿真
+click 查表与死区
+observed 两次量化
+observed 0.61
+fill 载波序号 199
+observed 2388
+click 工程课程
+click 01 点灯
+click 首次烧录向导
+click 先查驱动与线序
+observed 实物仍待验证
+click 关闭 ×
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存原始帧
+click 实验记录
+fill 实验预测 只用于导入复验
+observed 来源保留为示例
+click 重放最新
+click 附上当前波形
+observed 截图已关联
+click 档案与设置
+click 导出备份
+click 接线实验台
+click 电路基础
+observed 短路风险
+observed 10 mA
+click 切换开关
+observed 压降 0 V
+click 学习地图
+fill 今天可用分钟 30
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+click 首项延期
+click 档案与设置
+fill 学习笔记 回收站复验
+click 放入回收站
+click 恢复上条笔记
+click 应用设置
+click 波形实验室
+click 开关与波形
+fill 占空比 (%) 36
+click 论文工作台
+fill 图表编号与文件名 未编号
+fill 引用文献编号 999
+fill 引用实验编号 R999
+click 检查章节
+observed 未找到实验编号
+observed 文献未登记
+observed 图表编号格式
+click 关闭 ×
+click 三相仿真
+click 单位圆与三相
+fill 调制比 m 0.8
+observed 10 → +1
+observed 01 → −1
+observed 00 → 0
+click 频谱练习
+observed 非整周期
+observed 50 Hz
+click 研究档案
+click 实验记录
+fill 实验预测 游标重放
+fill 调制比 m 0.8
+fill 死区 (μs) 2
+click 记录仿真
+click 重放最新
+observed 表项 600
+observed 表项 600
+observed 表项 600
+observed 表项 600
+observed 表项 600
+fill 游标 A (μs) 5
+fill 游标 B (μs) 7
+click 保存游标
+observed 已保存
+observed Δt 2 μs
+observed 表项 600
+PASS all
+cleanup true proof <workspace>\work\交付复验 wt_oecrm\Proof\1798374545913-all

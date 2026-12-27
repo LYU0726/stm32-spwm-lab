@@ -1,0 +1,65 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 保存中
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 03
+  - heading "接线实验台" [level=1]
+  - button "虚拟接线"
+  - button "识别引脚"
+  - button "采购清单"
+  - button "电路基础"
+  - heading "Blue Pill · USB 在左，排针朝右" [level=2]
+  - paragraph: 找脚练习 哪一脚是 A 相主输出？选择引脚，比较照片中的标记与说明。
+  - button "PA8"
+  - button "PB13"
+  - button "PA6"
+  - button "PA7"
+  - button "PB0"
+  - button "PA9"
+  - button "PA10"
+  - button "PB14"
+  - button "PB15"
+  - button "PA2"
+  - button "PA3"
+  - button "GND"
+  - button "SWD"
+  - button "3V3"
+  - img "Blue Pill 实物，左侧 USB，右侧 SWD"
+  - text: 再找 TIM1_CH1，注意不要选带 N 的互补端。 PB0 TIM3_CH3 输入，CH4 间接捕获另一边沿
+  - heading "引脚模型 · 原理示意" [level=3]
+  - text: 俯仰
+  - slider "俯仰": "28"
+  - text: 旋转
+  - slider "旋转": "-16"
+  - text: 缩放
+  - slider "缩放": "90"
+  - checkbox "分解芯片层" [checked]
+  - text: 分解芯片层
+  - checkbox "透视走线"
+  - text: 透视走线
+  - img "板卡层"
+  - text: F103
+  - img
+  - link "照片 Avandalen · Wikimedia Commons":
+    - /url: https://commons.wikimedia.org/wiki/File:Blue_Pill.jpg
+  - text: ·
+  - link "CC BY-SA 4.0":
+    - /url: https://creativecommons.org/licenses/by-sa/4.0/
+  - text: ，原图上叠加定位圈。照片示例不能证明到货板的版次。
+- status

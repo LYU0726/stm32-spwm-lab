@@ -1,0 +1,80 @@
+BEGIN retest
+doctor http://127.0.0.1:62846 %USERPROFILE%\AppData\Local\Temp\spwm-BkCalP 26108 159.0.8154.113
+click 研究档案
+fill 实验预测 length=2
+fill 死区 (μs) length=1
+click 记录仿真
+click 重放最新
+click 缩短死区复测
+fill 实验预测 length=6
+fill 调制比 m length=3
+click 记录仿真
+observed 复测需保持
+fill 调制比 m length=3
+click 记录仿真
+observed R002
+click 重放最新
+observed 表项 600
+click 缩短死区复测
+observed 已是最短死区
+click 实验记录
+PASS retest
+cleanup true
+BEGIN brokenFrame
+doctor http://127.0.0.1:65338 %USERPROFILE%\AppData\Local\Temp\spwm-9EaQTf 7636 159.0.8154.113
+click 研究档案
+fill 实验预测 length=4
+observed 异常原帧已保留
+observed 已保存
+observed R001 · 异常
+click 原始 JSON
+click 条件矩阵
+PASS brokenFrame
+cleanup true
+BEGIN files
+doctor http://127.0.0.1:50287 %USERPROFILE%\AppData\Local\Temp\spwm-TtW1my 25180 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存原始帧
+click 实验记录
+fill 实验预测 length=7
+observed 来源保留为示例
+click 重放最新
+click 附上当前波形
+observed 截图已关联
+click 档案与设置
+click 导出备份
+PASS files
+cleanup true
+BEGIN archive
+doctor http://127.0.0.1:51915 %USERPROFILE%\AppData\Local\Temp\spwm-joTiJy 26388 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存示例记录
+click 实验记录
+observed 示例
+fill 实验预测 length=2
+click 保存理论推导
+observed 理论
+click 条件矩阵
+click 选取 11
+fill 实验预测 length=5
+click 记录仿真
+click 重放最新
+observed 存在风险
+observed 未定
+observed Δt
+click 保存游标
+observed 游标已记录
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+observed 实验快照
+click 关闭 ×
+click 选择移交材料
+click 导出所选
+PASS archive
+cleanup true
+PASS retest brokenFrame files archive count 4 proof <workspace>\outputs\Proof\1798375701216-retest-brokenFrame-files-archive

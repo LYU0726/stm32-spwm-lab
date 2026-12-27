@@ -1,0 +1,12 @@
+8 kHz m 0.4 verified samples 480 max tick error 0.517950011467974
+8 kHz m 0.6 verified samples 480 max tick error 0.5160233915639765
+8 kHz m 0.8 verified samples 480 max tick error 0.5805743834348505
+8 kHz m 0.9 verified samples 480 max tick error 0.5395816162895244
+10 kHz m 0.4 verified samples 600 max tick error 0.522951905686341
+10 kHz m 0.6 verified samples 600 max tick error 0.5300723905443192
+10 kHz m 0.8 verified samples 600 max tick error 0.5409296775123948
+10 kHz m 0.9 verified samples 600 max tick error 0.559047955221672
+12 kHz m 0.4 verified samples 720 max tick error 0.5008611704308805
+12 kHz m 0.6 verified samples 720 max tick error 0.5084207398422222
+12 kHz m 0.8 verified samples 720 max tick error 0.4940289813121126
+12 kHz m 0.9 verified samples 720 max tick error 0.5098661276883831

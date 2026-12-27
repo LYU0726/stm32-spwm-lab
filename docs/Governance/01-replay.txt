@@ -1,0 +1,161 @@
+BEGIN layout
+doctor http://127.0.0.1:53830 %USERPROFILE%\AppData\Local\Temp\spwm-yfi7mT 30196 159.0.8154.113
+click 波形实验室
+click 开关与波形
+click 复位
+observed 51 μs
+click 复位
+observed 51 μs
+click 复位
+observed 51 μs
+click 复位
+PASS layout
+cleanup true
+BEGIN research
+doctor http://127.0.0.1:55634 %USERPROFILE%\AppData\Local\Temp\spwm-4UeXRi 21292 159.0.8154.113
+click 三相仿真
+fill 调制比 m length=3
+fill 相角 (°) length=2
+observed 90%
+click 研究档案
+click 记录仿真
+observed 请先写预测
+fill 实验预测 length=10
+click 记录仿真
+observed R001
+observed 已保存
+observed R001
+observed 实测待验证
+click 重放 R001
+observed 表项
+PASS research
+cleanup true
+BEGIN mobile
+doctor http://127.0.0.1:57209 %USERPROFILE%\AppData\Local\Temp\spwm-6Wnvlp 27592 159.0.8154.113
+touch 390 波形实验室
+touch 390 编程工坊
+touch 390 接线实验台
+touch 390 三相仿真
+touch 390 研究档案
+touch 390 工程课程
+touch 390 学习地图
+touch 390 论文工作台
+touch 390 答辩训练
+touch 390 档案与设置
+touch 820 波形实验室
+touch 820 编程工坊
+touch 820 接线实验台
+touch 820 三相仿真
+touch 820 研究档案
+touch 820 工程课程
+touch 820 学习地图
+touch 820 论文工作台
+touch 820 答辩训练
+touch 820 档案与设置
+PASS mobile
+cleanup true
+BEGIN detail
+doctor http://127.0.0.1:61109 %USERPROFILE%\AppData\Local\Temp\spwm-Swp1et 13720 159.0.8154.113
+click 学习地图
+click 零基础起点
+observed 二进制
+click 关闭 ×
+click 接线实验台
+click 虚拟接线
+observed 可拖动
+click 识别引脚
+observed 引脚模型
+click 编程工坊
+click 数组与指针
+click 移除回绕
+observed 首次越界
+click 恢复回绕
+observed 2388 → 0
+click 波形实验室
+click 计数追踪
+click 下一事件
+PASS detail
+cleanup true
+BEGIN study
+doctor http://127.0.0.1:62780 %USERPROFILE%\AppData\Local\Temp\spwm-ZuJnNc 21600 159.0.8154.113
+click 学习地图
+fill 今天可用分钟 length=2
+observed 30 / 30 分钟
+click 论文工作台
+fill 章节正文 length=9999
+observed 9999 / 10000
+fill 章节正文 length=10000
+observed 10000 / 10000
+click 答辩训练
+fill 我的回答 length=6
+click 提交回答
+observed 为什么要复测
+PASS study
+cleanup true
+BEGIN firmware
+doctor http://127.0.0.1:64000 %USERPROFILE%\AppData\Local\Temp\spwm-pQDnPi 30536 159.0.8154.113
+click 工程课程
+click 18 独立联调
+click 参考
+observed TIM1
+observed 已编译
+click 研究档案
+click 设备接入
+click 载入示例批次
+observed 示例
+PASS firmware
+cleanup true
+BEGIN archive
+doctor http://127.0.0.1:65170 %USERPROFILE%\AppData\Local\Temp\spwm-Bs1j8l 27468 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存示例记录
+click 实验记录
+observed 示例
+fill 实验预测 length=2
+click 保存理论推导
+observed 理论
+click 条件矩阵
+click 选取 11
+fill 实验预测 length=5
+click 记录仿真
+click 重放最新
+observed 存在风险
+observed 未定
+observed Δt
+click 保存游标
+observed 游标已记录
+click 档案与设置
+click 快照恢复
+observed 实验快照
+click 关闭 ×
+click 选择移交材料
+click 导出所选
+PASS archive
+cleanup true
+BEGIN pairing
+doctor http://127.0.0.1:50697 %USERPROFILE%\AppData\Local\Temp\spwm-ynYRkA 12412 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+observed 平板笔记
+click 合入笔记
+click 撤销配对
+observed 已保存
+click 答辩训练
+observed 反例
+fill 我的回答 length=11
+click 提交回答
+observed 12 kHz
+click 重新练习
+observed 现场操作
+click 档案与设置
+click 版本历史
+observed 版本差异
+click 关闭 ×
+PASS pairing
+cleanup true
+PASS layout research mobile detail study firmware archive pairing count 8 proof <workspace>\outputs\Proof\1798375000652-layout-research-mobile-detail-study-firmware-archive-pairing

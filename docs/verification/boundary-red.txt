@@ -1,0 +1,57 @@
+✔ isolated C, new input, invalid constructs, overflow (887.4626ms)
+✖ measure extrema, exclude questionable timing, model does not invent a measurement (2.3956ms)
+✖ a missing index cannot look complete (0.5114ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 1
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1003.5953
+
+✖ failing tests:
+
+test at tests\boundary.mjs:12:1
+✖ measure extrema, exclude questionable timing, model does not invent a measurement (2.3956ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  undefined !== 8
+
+      at TestContext.<anonymous> (file:///<workspace>/outputs/Lab/tests/boundary.mjs:13:43)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:363:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests\boundary.mjs:18:1
+✖ a missing index cannot look complete (0.5114ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  '完整' !== '未定'
+
+      at TestContext.<anonymous> (file:///<workspace>/outputs/Lab/tests/boundary.mjs:18:99)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '完整',
+    expected: '未定',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

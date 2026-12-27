@@ -1,0 +1,48 @@
+BEGIN assisted
+doctor http://127.0.0.1:52075 %USERPROFILE%\AppData\Local\Temp\spwm-Ptl4fQ 10208 159.0.8154.113
+click 独立挑战
+click 查看提示
+click 关闭 ×
+fill 高电平时间 (μs) length=2
+fill 我的解释 length=9
+click 提交挑战
+click 提交挑战
+observed 已保存
+observed 独立计算通过 0 组
+click 学习地图
+observed 待取得独立计算证据
+click 波形实验室
+click 换题
+observed 12500 Hz
+PASS assisted
+cleanup true
+BEGIN pwm
+doctor http://127.0.0.1:54064 %USERPROFILE%\AppData\Local\Temp\spwm-0R9v0l 2876 159.0.8154.113
+click 波形实验室
+fill 占空比 (%) length=2
+observed 75 μs
+fill 频率 (Hz) length=5
+observed 60 μs
+fill 频率 (Hz) length=1
+observed 频率必须大于 0
+fill 频率 (Hz) length=5
+fill 占空比 (%) length=2
+observed 63 μs
+click 专业
+click 占空比
+click 频率
+click 计数追踪
+observed 10 kHz
+click 下一事件
+observed 预装载
+click 注入减半故障
+observed 5 kHz
+click 修复计数周期
+click 独立挑战
+fill 高电平时间 (μs) length=2
+fill 我的解释 length=13
+click 提交挑战
+observed 计算正确
+PASS pwm
+cleanup true
+PASS assisted pwm count 2 proof <workspace>\outputs\Proof\1798375090083-assisted-pwm

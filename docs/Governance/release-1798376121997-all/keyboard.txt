@@ -1,0 +1,92 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 03
+  - heading "接线实验台" [level=1]
+  - button "虚拟接线"
+  - button "识别引脚"
+  - button "采购清单"
+  - button "电路基础"
+  - heading "断电布线 · 3.3 V 逻辑" [level=2]
+  - text: 可拖动器材，也可用 Tab 选中后按方向键移动 · 绿线为已接，红虚线为缺少
+  - img:
+    - button "移动 STM32，使用方向键": STM32
+    - button "移动 USB · TTL，使用方向键": USB · TTL
+    - button "移动 SWD 下载器，使用方向键": SWD 下载器
+  - paragraph: 选两个端点接线，点击已有连线即可拔下。默认场景少了一根地线。主板由单一 USB 供电，模块只接信号与公共地。
+  - text: 起点
+  - combobox "起点":
+    - option "板.GND" [selected]
+    - option "串.GND"
+    - option "下载.GND"
+    - option "板.PA2"
+    - option "串.RX"
+    - option "板.PA3"
+    - option "串.TX"
+    - option "板.SWDIO"
+    - option "下载.IO"
+    - option "板.SWCLK"
+    - option "下载.CLK"
+    - option "板.PA8"
+    - option "板.PA6"
+    - option "板.PB13"
+    - option "板.PB0"
+    - option "串.5V"
+    - option "板.3V3"
+    - option "下载.供电"
+    - option "板.PA9"
+  - text: 终点
+  - combobox "终点":
+    - option "串.GND" [selected]
+    - option "下载.GND"
+    - option "板.PA2"
+    - option "串.RX"
+    - option "板.PA3"
+    - option "串.TX"
+    - option "板.SWDIO"
+    - option "下载.IO"
+    - option "板.SWCLK"
+    - option "下载.CLK"
+    - option "板.PA8"
+    - option "板.PA6"
+    - option "板.PB13"
+    - option "板.PB0"
+    - option "串.5V"
+    - option "板.3V3"
+    - option "下载.供电"
+    - option "板.PA9"
+    - option "板.GND"
+  - button "添加接线"
+  - button "补齐地线"
+  - button "复位案例"
+  - button "板.GND—下载.GND ×"
+  - button "板.PA2—串.RX ×"
+  - button "板.PA3—串.TX ×"
+  - button "板.SWDIO—下载.IO ×"
+  - button "板.SWCLK—下载.CLK ×"
+  - button "板.PA8—板.PA6 ×"
+  - button "板.PB13—板.PB0 ×"
+  - button "检查接线"
+  - heading "上电前的三次检查" [level=2]
+  - paragraph: ① 断开供电和下载器，按丝印确认板型与方向。用通断档检查地线。
+  - paragraph: ② 先单独核对模块 TX 高电平。TTL 指逻辑接口，不能用 RS-232 电压。5 V 供电脚不代表信号为 3.3 V。
+  - paragraph: ③ PA9 留给定时器。PA8 和 PB13 回接两个独立输入，不能连接输出到输出。
+  - button "查看接口位置"
+- status

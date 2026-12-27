@@ -1,0 +1,4 @@
+doctor http://127.0.0.1:54879 %USERPROFILE%\AppData\Local\Temp\spwm-UWx9wV 3556 159.0.8154.113
+click 学习地图
+FAIL AssertionError [ERR_ASSERTION]: map labels cropped
+cleanup true proof <workspace>\outputs\Proof\1798373337093-detail

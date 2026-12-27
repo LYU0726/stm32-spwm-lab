@@ -1,0 +1,43 @@
+- banner:
+  - button "菜单"
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 08
+  - heading "论文工作台" [level=1]
+  - text: 已写 0 / 10000 汉字 · 已核文献 0 / 10 · 已核外文 0 / 2。按正文汉字计，数字、标点、代码符号不计。缺可核查的实测记录。
+  - heading "个人论文草稿" [level=2]
+  - text: 章节
+  - combobox "章节":
+    - option "绪论" [selected]
+    - option "调制原理"
+    - option "硬件设计"
+    - option "软件实现"
+    - option "实验与分析"
+    - option "结论与展望"
+  - text: 章节正文
+  - textbox "章节正文":
+    - /placeholder: 研究问题 → 变量 → 预测 → 观察 → 偏差 → 局限
+  - text: 图表编号与文件名
+  - textbox "图表编号与文件名"
+  - text: 引用实验编号
+  - textbox "引用实验编号"
+  - button "回查原始记录"
+  - text: 引用文献编号
+  - textbox "引用文献编号"
+  - button "导出草稿"
+  - button "检查章节"
+  - heading "文献与出处" [level=2]
+  - text: 文献题名
+  - textbox "文献题名"
+  - text: DOI 或完整出处
+  - textbox "DOI 或完整出处"
+  - text: 版本 / 页码
+  - textbox "版本 / 页码"
+  - checkbox "外文文献"
+  - text: 外文文献
+  - checkbox "已打开原文核对"
+  - text: 已打开原文核对
+  - button "登记文献"
+- status

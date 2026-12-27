@@ -1,0 +1,53 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: 01 / PWM FOUNDATION
+  - heading "波形实验室" [level=1]
+  - button "入门"
+  - button "专业"
+  - button "答辩"
+  - button "开关与波形"
+  - button "计数追踪"
+  - button "独立挑战"
+  - button "故障复盘"
+  - heading "把一次往返算清楚" [level=2]
+  - paragraph: 计数器像走楼梯，从 0 走到 ARR 再回来。预分频 PSC 决定每步耗时，比较值 CCR 决定翻转位置。频率 = 时钟 ÷ (PSC + 1) ÷ (2 × ARR)。
+  - text: 时钟 (MHz)
+  - spinbutton "时钟 (MHz)": "72"
+  - text: PSC
+  - spinbutton "PSC": "0"
+  - text: ARR
+  - spinbutton "ARR": "3600"
+  - text: 下一 CCR
+  - spinbutton "下一 CCR": "1800"
+  - article:
+    - heading "10 kHz · 25 μs" [level=2]
+    - paragraph: 上数比较 CNT = 1800 输出 低
+    - img "计数轨迹": ARR = 3600 峰顶 0 谷底更新 PWM1 · 生效比较值 1800
+    - progressbar
+    - paragraph: 当前 ARR 3600 生效 CCR 1800 预装载 1800
+    - code: TIM1→CCR1 = 1800 0b0000011100001000
+    - paragraph: CMS = 01（中心对齐） · OC1PE = 1 · RCR = 1。假定首次有效更新位于谷底。第 0 拍沿用上一页比例，第 1 拍写入，下一谷底统一生效。RCR 若为 0，两端都可能更新，导致一周期混入两次采样。
+  - button "上一事件"
+  - button "下一事件"
+  - button "慢放"
+  - button "注入减半故障"
+  - button "调试 C 函数"
+- status

@@ -1,0 +1,26 @@
+BEGIN retest
+doctor http://127.0.0.1:51819 %USERPROFILE%\AppData\Local\Temp\spwm-RKr5UF 26344 159.0.8154.113
+click 研究档案
+fill 实验预测 length=2
+fill 死区 (μs) length=1
+click 记录仿真
+click 重放最新
+click 缩短死区复测
+fill 实验预测 length=6
+fill 调制比 m length=3
+click 记录仿真
+FAIL retest TimeoutError: locator.waitFor: Timeout 4500ms exceeded.
+Call log:
+[2m  - waiting for getByText('复测需保持').filter({ visible: true }).first() to be visible[22m
+
+cleanup true
+BEGIN brokenFrame
+doctor http://127.0.0.1:56767 %USERPROFILE%\AppData\Local\Temp\spwm-P9gTfp 14368 159.0.8154.113
+click 研究档案
+fill 实验预测 length=4
+FAIL brokenFrame TimeoutError: locator.waitFor: Timeout 4500ms exceeded.
+Call log:
+[2m  - waiting for getByText('异常原帧已保留').filter({ visible: true }).first() to be visible[22m
+
+cleanup true
+FAILED retest brokenFrame count 2 proof <workspace>\outputs\Proof\1798375638853-retest-brokenFrame

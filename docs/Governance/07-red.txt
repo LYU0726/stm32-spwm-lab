@@ -1,0 +1,13 @@
+BEGIN navigation
+doctor http://127.0.0.1:56647 %USERPROFILE%\AppData\Local\Temp\spwm-wx70cI 28156 159.0.8154.113
+click 故障复盘
+click 学习地图
+click 波形实验室
+observed 为什么测到 5 kHz
+click 学习地图
+FAIL navigation TimeoutError: locator.waitFor: Timeout 4500ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('开关预测', { exact: true }) to be visible[22m
+
+cleanup true
+FAILED navigation count 1 proof <workspace>\outputs\Proof\1798375744317-navigation

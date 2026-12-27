@@ -1,0 +1,56 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 05
+  - heading "研究档案" [level=1]
+  - button "实验记录"
+  - button "条件矩阵"
+  - button "示波器"
+  - button "设备接入"
+  - heading "R007 · 仿真 · 正常" [level=2]
+  - article: 序号 50 表项 600 / 2200 / 1400 CCR 3240 / 1080 / 1080 Δt 2 μs
+  - paragraph: 载波 10 kHz m = 0.8 设定死区 2 μs。边沿时基 72 MHz。N↓ → P↑ 2 μs，P↓ → N↑ 2 μs，主脉宽 88 μs。
+  - text: 时序质量 完整 · 有余量 · 异常序号 请核对帧连续性
+  - paragraph:
+    - text: 主端最短有效宽度 8 μs，双向死区范围 2～2 μs。
+    - button "定位最短脉冲"
+  - paragraph: AB = (CCR_A − CCR_B) / ARR 50 Hz 单边归一化峰值 0.692841。理论 √3 m/2 = 0.69282。相对偏差以理论值为分母，0.0029%。
+  - text: 载波定位
+  - slider "载波定位": "50"
+  - text: 时窗 (μs)
+  - combobox "时窗 (μs)":
+    - option "20000"
+    - option "1000"
+    - option "100"
+    - option "10"
+    - option "1" [selected]
+  - text: 游标 A (μs)
+  - spinbutton "游标 A (μs)": "5"
+  - text: 游标 B (μs)
+  - spinbutton "游标 B (μs)": "7"
+  - button "保存游标"
+  - button "保存高清波形"
+  - button "附上当前波形"
+  - button "导出 CSV"
+  - button "缩短死区复测"
+  - text: 结论与误差来源
+  - textbox "结论与误差来源":
+    - /placeholder: ""
+- status

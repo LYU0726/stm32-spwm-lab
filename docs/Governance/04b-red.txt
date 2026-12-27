@@ -1,0 +1,39 @@
+BEGIN branch
+doctor http://127.0.0.1:58879 %USERPROFILE%\AppData\Local\Temp\spwm-SbcKW0 30188 159.0.8154.113
+click 研究档案
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+observed 快照 1 项
+click 确认恢复
+observed 已保存
+fill 实验预测 length=6
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+FAIL branch AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+2 !== 3
+
+cleanup true
+BEGIN shortNote
+doctor http://127.0.0.1:61251 %USERPROFILE%\AppData\Local\Temp\spwm-uI5he8 29700 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+FAIL shortNote TimeoutError: locator.waitFor: Timeout 4500ms exceeded.
+Call log:
+[2m  - waiting for getByRole('button', { name: '合入笔记', exact: true }).first() to be visible[22m
+
+cleanup true
+FAILED branch shortNote count 2 proof <workspace>\outputs\Proof\1798375267886-branch-shortNote

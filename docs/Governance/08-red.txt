@@ -1,0 +1,10 @@
+BEGIN layout
+doctor http://127.0.0.1:59379 %USERPROFILE%\AppData\Local\Temp\spwm-1w3Cpc 26948 159.0.8154.113
+click 波形实验室
+click 开关与波形
+click 复位
+observed 51 μs
+click 复位
+FAIL layout AssertionError [ERR_ASSERTION]: waveform labels clipped or below 10 CSS pixels at 820
+cleanup true
+FAILED layout count 1 proof <workspace>\outputs\Proof\1798375976982-layout

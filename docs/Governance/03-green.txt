@@ -1,0 +1,12 @@
+✔ reset timestamps are not evidence even with intact sequence numbers (5.3517ms)
+✔ a late N rise can follow the period end before the next N fall (1.8451ms)
+✔ stage 15 can replay a complete raw batch with wraparound (2.4324ms)
+✔ incomplete or reversed edges must not yield a minimum (1.8661ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 92.2933

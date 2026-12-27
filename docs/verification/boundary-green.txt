@@ -1,0 +1,11 @@
+✔ isolated C, new input, invalid constructs, overflow (843.2854ms)
+✔ measure extrema, exclude questionable timing, model does not invent a measurement (2.6198ms)
+✔ a missing index cannot look complete (0.4523ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 920.181

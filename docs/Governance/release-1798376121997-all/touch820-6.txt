@@ -1,0 +1,74 @@
+- banner:
+  - button "菜单"
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 07
+  - heading "学习地图" [level=1]
+  - heading "探索路线" [level=2]
+  - button "零基础起点"
+  - button "PWM 通关清单"
+  - text: 当前目标
+  - combobox "当前目标":
+    - option "系统学习" [selected]
+    - option "开题"
+    - option "实物"
+    - option "实验论文"
+    - option "答辩冲刺"
+    - option "自由探索"
+  - article:
+    - text: 研究站 · 见习工程师 0 XP
+    - img "科研基地导航": 波形实验室 接线实验台 编程工坊 三相仿真 工程课程 研究档案 论文工作台 答辩训练
+  - text: 引导员「小栅」 从观察一束脉冲开始，试着描述它的宽度。独立解出新参数可点亮站点。
+  - button "跳过引导"
+  - button "波形实验室"
+  - button "接线实验台"
+  - button "编程工坊"
+  - button "三相仿真"
+  - button "工程课程"
+  - button "研究档案"
+  - button "论文工作台"
+  - button "答辩训练"
+  - heading "知识检索" [level=2]
+  - text: 搜索工程和原理
+  - textbox "搜索工程和原理"
+  - button "点灯"
+  - button "闪烁"
+  - button "串口"
+  - button "定时中断"
+  - button "固定 PWM"
+  - button "可调 PWM"
+  - button "中心对齐"
+  - button "正弦表"
+  - button "单路 SPWM"
+  - button "三相"
+  - button "互补"
+  - button "死区"
+  - button "输入捕获"
+  - button "死区测量"
+  - button "缓冲上传"
+  - button "上位机"
+  - button "对照实验"
+  - button "独立联调"
+  - heading "独立能力" [level=2]
+  - paragraph: Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。
+  - paragraph: PWM 计算 待取得独立计算证据。讲解、实板与研究分别复核。
+  - button "复习错题与变式"
+  - button "核对课程证据"
+  - heading "今日计划" [level=2]
+  - text: 今天可用分钟
+  - spinbutton "今天可用分钟": "120"
+  - text: 目标日期
+  - textbox "目标日期": 2026-12-31
+  - checkbox "已有开发板"
+  - text: 已有开发板
+  - heading "120 / 120 分钟" [level=3]
+  - paragraph: 距目标 5 天 · 未购板，先走仿真。按当前路线，每项最多 30 分钟。
+  - button "波形实验室 30 分钟"
+  - button "接线实验台 30 分钟"
+  - button "编程工坊 30 分钟"
+  - button "三相仿真 30 分钟"
+  - paragraph: 未排入 工程课程、研究档案、论文工作台、答辩训练
+  - button "首项延期"
+- status

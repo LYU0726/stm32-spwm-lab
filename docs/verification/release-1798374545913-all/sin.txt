@@ -1,0 +1,62 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 04
+  - heading "三相仿真" [level=1]
+  - button "单位圆与三相"
+  - button "查表与死区"
+  - button "频谱练习"
+  - heading "旋转一圈，就是一个基波周期" [level=2]
+  - article:
+    - img
+    - text: θ = 90° A ━ D = 90% B ┄ D = 30% C ⋯ D = 30%
+    - img "周期图": 0 ms 10 ms 20 ms
+  - paragraph: 圆上一点的纵坐标就是 sin θ。先把它乘以调制比 m，再加 1、除以 2，把 −1 到 1 移到 0 到 1。
+  - text: D = (1 + m sin θ) / 2 = (1 + 0.8 × 1) / 2 = 0.9 载波瞬时值 0，两侧参考 0.8 和 -0.8。参考高于载波则输出 1，得到 10 → +1。这是理想桥臂状态差。
+  - paragraph: 单相全桥单极性调制用相反的正弦参考与同一三角载波比较。两侧状态相减，10 得 +1，00 和 11 得 0，01 得 −1。换成三相时参考彼此相差 120°。
+  - paragraph: 相对中点减去直流偏置，理想相峰值 mUdc/2 = 0.4 V。A − B 用正弦差公式得到 2 sin 60° 倍，即 √3 mUdc/2 = 0.693 V。
+  - heading "实验输入" [level=2]
+  - text: 载波 (kHz)
+  - combobox "载波 (kHz)":
+    - option "8"
+    - option "10" [selected]
+    - option "12"
+  - text: 调制比 m
+  - spinbutton "调制比 m": "0.8"
+  - text: 死区 (μs)
+  - spinbutton "死区 (μs)": "2"
+  - text: 相角 (°)
+  - slider "相角 (°)": "90"
+  - text: 比较载波
+  - slider "比较载波": "0"
+  - text: 假设母线 Udc (V)
+  - spinbutton "假设母线 Udc (V)": "1"
+  - text: 载波序号
+  - spinbutton "载波序号"
+  - text: 故障注入
+  - combobox "故障注入":
+    - option "正常" [selected]
+    - option "交换 B/C"
+    - option "过捕获"
+    - option "丢帧"
+    - option "半周期更新"
+  - text: 只演示 3.3 V 逻辑。母线电压是数学假设。引脚采集不等于负载电压。
+  - button "进入研究档案"
+- status

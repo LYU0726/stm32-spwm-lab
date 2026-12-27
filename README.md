@@ -1,6 +1,20 @@
 # 光轨 · STM32 三相 SPWM 实验室
 
+用鼠标拖动脉冲，观察占空比怎样改变高电平时间，再用 C 程序算出同一个结果。无需购买开发板，就能从电路基础开始，练习虚拟接线、定时器计数和三相 SPWM 仿真。
+
+**[下载 Windows x64 完整版 · 0.4.0（约 89 MiB）](https://github.com/LYU0726/stm32-spwm-lab/releases/download/v0.4.0/LightTrace-0.4-Windows.zip)**　·　[发布说明和校验值](https://github.com/LYU0726/stm32-spwm-lab/releases/tag/v0.4.0)
+
+请选 `LightTrace-0.4-Windows.zip`，内含 Node 和 Zig。GitHub 的 “Code → Download ZIP” 和 “Source code” 只提供源码，缺少这两个运行文件。
+
 **第一次使用**　Windows x64 电脑解压整个目录，双击「启动实验室.cmd」，保留启动窗口。首次启动自动建本机学习档案。看到「波形实验室」后可以断网使用。浏览器未自动打开时，用 Chrome 或 Edge 打开 `http://127.0.0.1:17651`。关闭前等右上角显示已保存，再关启动窗口。相同电脑请只保留一个编辑窗口。
+
+![光轨波形实验室的占空比练习](docs/Governance/release-1798376121997-all/screen1440.png)
+
+## 项目资料
+
+[设计规格](docs/Spec.md) · [52 项任务](docs/Review.md) · [依赖关系](docs/Dependencies.md) · [第三阶段记录](docs/Phase3.md) · [代码审查](docs/Review4.md) · [第四阶段记录](docs/Phase4.md) · [验收对照表](docs/Coverage4.md)
+
+当前版本可用于离线自学与仿真。实板时序、真实串口和新手独立学习效果仍待验证。公开测试附件使用合成档案。个人学习档案留在自己的电脑，AI 服务可选。
 
 ## 从 0.3 升级
 

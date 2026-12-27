@@ -1,0 +1,3 @@
+doctor http://127.0.0.1:59512 %USERPROFILE%\AppData\Local\Temp\spwm-y8nq6x 26528 159.0.8154.113
+PASS resueme
+cleanup true proof <workspace>\outputs\Proof\1798374958329-resueme

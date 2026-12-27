@@ -1,0 +1,40 @@
+- banner:
+  - button "菜单"
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 03
+  - heading "接线实验台" [level=1]
+  - button "虚拟接线"
+  - button "识别引脚"
+  - button "采购清单"
+  - button "电路基础"
+  - heading "预算与到货核对" [level=2]
+  - paragraph: 规划额度示例（元），按实际报价编辑。200～400 元可先借学校仪器。最小板便宜但版次多，带板载下载器的教学板可省单独下载器，须重新核对引脚。
+  - text: 板型 / 版次 / 购买来源
+  - textbox "板型 / 版次 / 购买来源"
+  - text: 预算
+  - spinbutton "预算": "400"
+  - text: 必需 · F103C8T6 最小板，8 MHz 晶振、排针已焊
+  - spinbutton "必需 · F103C8T6 最小板，8 MHz 晶振、排针已焊": "35"
+  - checkbox "已核对型号、附件与外观"
+  - text: 已核对型号、附件与外观 必需 · SWD 下载器，支持目标 3.3 V
+  - spinbutton "必需 · SWD 下载器，支持目标 3.3 V": "65"
+  - checkbox "已核对型号、附件与外观"
+  - text: 已核对型号、附件与外观 必需 · USB 转 TTL，3.3 V 逻辑
+  - spinbutton "必需 · USB 转 TTL，3.3 V 逻辑": "20"
+  - checkbox "已核对型号、附件与外观"
+  - text: 已核对型号、附件与外观 必需 · 排线、面包板、USB 数据线
+  - spinbutton "必需 · 排线、面包板、USB 数据线": "30"
+  - checkbox "已核对型号、附件与外观"
+  - text: 已核对型号、附件与外观 建议 · 万用表，先量供电与通断
+  - spinbutton "建议 · 万用表，先量供电与通断": "60"
+  - checkbox "已核对型号、附件与外观"
+  - text: 已核对型号、附件与外观 可借用 · 双通道示波器或逻辑分析仪，核对时基与分辨率
+  - spinbutton "可借用 · 双通道示波器或逻辑分析仪，核对时基与分辨率": "120"
+  - checkbox "已核对型号、附件与外观"
+  - text: 已核对型号、附件与外观 全部 330 元，缺口 0 元。只买必需项 150 元。
+  - button "导出采购核对单"
+  - paragraph: 核对 8 MHz HSE、BOOT0 拉低、SWD 丝印及板上 PC13 灯极性。复用依据 STM32F103x8/xB 数据手册引脚表、RM0008 的 AFIO 与 TIM1/TIM3 章节。实物版本待确认。
+- status

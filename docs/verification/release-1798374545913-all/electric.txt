@@ -1,0 +1,40 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 03
+  - heading "接线实验台" [level=1]
+  - button "虚拟接线"
+  - button "识别引脚"
+  - button "采购清单"
+  - button "电路基础"
+  - heading "从闭合回路开始" [level=2]
+  - paragraph: 电压是两点电势之差。GND 是约定为 0 V 的参考点。电流沿闭合路径流动，电阻限制电流。用水流作比喻时，电压像压差，但导线中的电荷并不会被灯耗尽。
+  - heading "开关与电平" [level=2]
+  - text: 开关预测
+  - textbox "开关预测":
+    - /placeholder: 闭合开关，会发生什么？
+    - text: 闭合后会亮
+  - button "切换开关"
+  - paragraph: 低电平 · 0 V
+  - text: 电阻 (Ω)
+  - slider "电阻 (Ω)": "330"
+  - text: 电阻 330 Ω 压降 0 V I = U / R = 0 mA
+  - paragraph: 这里用理想电阻代替灯。断开时电源仍有 3.3 V，电阻两端没有压差。电压表并联，电流表串联，切勿用电流档跨接电源。
+- status: 截图已关联 · R006

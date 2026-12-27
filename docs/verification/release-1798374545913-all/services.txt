@@ -1,0 +1,130 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 010
+  - heading "档案与设置" [level=1]
+  - heading "本地学习档案" [level=2]
+  - text: 学习笔记
+  - textbox "学习笔记":
+    - /placeholder: ""
+    - text: 断电再接线
+  - button "放入回收站"
+  - button "恢复上条笔记"
+  - button "版本历史"
+  - button "快照恢复"
+  - heading "备份与迁移" [level=3]
+  - button "导出备份"
+  - button "导出研究档案"
+  - button "选择移交材料"
+  - text: 导入备份
+  - button "导入备份"
+  - heading "真实新手验收" [level=2]
+  - text: 任务
+  - combobox "任务":
+    - option "识别板卡" [selected]
+    - option "首次烧录"
+    - option "计算周期"
+    - option "排查故障"
+    - option "对照实验"
+    - option "反向讲解"
+  - text: 环境、帮助、误解、失败和重试
+  - textbox "环境、帮助、误解、失败和重试":
+    - /placeholder: ""
+  - text: 实际结果
+  - combobox "实际结果":
+    - option "待测试" [selected]
+    - option "独立完成"
+    - option "提示后完成"
+    - option "未通过"
+  - button "登记真实观察"
+  - text: 无人参与，待测试
+  - heading "工作区" [level=2]
+  - text: 本地档案名称
+  - textbox "本地档案名称"
+  - text: 主题
+  - combobox "主题":
+    - option "场景" [selected]
+    - option "浅色"
+    - option "深色"
+    - option "系统"
+  - text: 布局
+  - combobox "布局":
+    - option "分屏" [selected]
+    - option "单列"
+  - text: 主面板比例
+  - slider "主面板比例": "66"
+  - button "恢复默认布局"
+  - text: Alt + F 切换专注 画质
+  - combobox "画质":
+    - option "自动" [selected]
+    - option "低"
+    - option "中"
+    - option "高"
+  - checkbox "专业演示，隐藏游戏元素"
+  - text: 专业演示，隐藏游戏元素
+  - checkbox "减少动态效果"
+  - text: 减少动态效果
+  - checkbox "操作音"
+  - text: 操作音
+  - checkbox "原创背景音乐"
+  - text: 原创背景音乐
+  - button "应用设置"
+  - heading "跨设备复习" [level=2]
+  - paragraph: 仅在可信的私人局域网使用。临时 HTTP 链接未加密，获链接者可读当前课程进度、练习和笔记。手机可发回笔记副本，电脑手动合并。关闭服务后失效。
+  - button "开启配对"
+  - text: 已撤销
+  - heading "可选 AI 导师" [level=2]
+  - paragraph: 仅当前服务进程记住配置。地址须为完整的聊天补全接口，支持 HTTPS 或本机。仅在你确认后发送预览内容，可能产生费用。
+  - text: 配置名称
+  - textbox "配置名称": 我的导师
+  - text: 完整接口地址
+  - textbox "完整接口地址"
+  - text: 模型
+  - textbox "模型"
+  - text: API Key
+  - textbox "API Key"
+  - button "保存至本次会话"
+  - text: 使用配置
+  - combobox "使用配置"
+  - button "删除配置"
+  - text: 导师
+  - combobox "导师":
+    - option "基础教师" [selected]
+    - option "电路教师"
+    - option "C 教练"
+    - option "定时器专家"
+    - option "实验导师"
+    - option "答辩评委"
+  - text: 提示等级
+  - combobox "提示等级":
+    - option "1 · 方向" [selected]
+    - option "2 · 概念"
+    - option "3 · 公式"
+    - option "4 · 步骤"
+    - option "5 · 示例"
+  - text: 我的问题
+  - textbox "我的问题":
+    - /placeholder: ""
+  - button "加入上次选区"
+  - button "加入实验参数"
+  - paragraph:
+    - button "预览发送"
+    - button "清空对话"
+- status

@@ -1,0 +1,37 @@
+- banner:
+  - button "菜单"
+  - text: 三相 SPWM 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 09
+  - heading "答辩训练" [level=1]
+  - heading "模拟评审" [level=2]
+  - text: 训练模式
+  - combobox "训练模式":
+    - option "入门" [selected]
+    - option "开题"
+    - option "基础"
+    - option "技术"
+    - option "质疑"
+    - option "演示"
+    - option "限时压力"
+  - text: 评委方向
+  - combobox "评委方向":
+    - option "电力电子" [selected]
+    - option "嵌入式"
+    - option "信号处理"
+    - option "实验方法"
+    - option "论文评审"
+  - text: 本机追问材料
+  - combobox "本机追问材料":
+    - option "不引用" [selected]
+  - text: 为什么要设置死区？ 请用生活中的例子解释，并说出类比的局限。 我的回答
+  - textbox "我的回答":
+    - /placeholder: 先说判断，再给依据和验证方法。
+  - button "提交回答"
+  - button "重新练习"
+  - button "朗读问题"
+  - button "回课复习"
+  - paragraph: 语音输入可使用 Windows 自带听写，按 Win + H，先核对系统的联网与隐私设置。网页不主动打开麦克风。
+- status

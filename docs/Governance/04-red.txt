@@ -1,0 +1,48 @@
+BEGIN crossPreview
+doctor http://127.0.0.1:52133 %USERPROFILE%\AppData\Local\Temp\spwm-pS2XEq 29488 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=3
+observed 已保存
+click 导出备份
+fill 学习笔记 length=3
+observed 已保存
+observed 即将恢复
+click 版本历史
+observed 版本乙
+click 关闭 ×
+click 确认恢复
+observed 已保存
+FAIL crossPreview AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+'版本乙' !== '文件甲'
+
+cleanup true
+BEGIN branch
+doctor http://127.0.0.1:54200 %USERPROFILE%\AppData\Local\Temp\spwm-iotLkm 30524 159.0.8154.113
+click 研究档案
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+FAIL branch AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 2
+
+cleanup true
+BEGIN shortNote
+doctor http://127.0.0.1:55444 %USERPROFILE%\AppData\Local\Temp\spwm-DGz98K 24252 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+FAIL shortNote AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 1
+
+cleanup true
+FAILED crossPreview branch shortNote count 3 proof <workspace>\outputs\Proof\1798375245723-crossPreview-branch-shortNote

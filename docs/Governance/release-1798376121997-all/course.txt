@@ -1,0 +1,70 @@
+- complementary:
+  - img
+  - text: 光轨 LAB 学习工作台
+  - button "波形实验室"
+  - button "编程工坊"
+  - button "接线实验台"
+  - button "三相仿真"
+  - text: 研究空间
+  - button "研究档案"
+  - button "工程课程"
+  - button "学习地图"
+  - button "论文工作台"
+  - text: 个人中心
+  - button "答辩训练"
+  - button "档案与设置"
+- banner:
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 06
+  - heading "工程课程" [level=1]
+  - heading "工程 9 · 单路 SPWM" [level=2]
+  - button "教学"
+  - button "练习"
+  - button "挑战"
+  - button "参考"
+  - paragraph: 每个载波周期取一个正弦值，映射到占空比，再把比较值写入预装载寄存器。
+  - text: 动手改变一个参数，保留编译前后结果。验证 2388 加 12 后回到 0，整圈应为 20 ms。
+  - paragraph: PA8 → 仪器输入，同地，空载逻辑。HSE 8 MHz × 9 → 72 MHz。
+  - text: "#define STAGE 9 #define BLINK 250 #define DUTY 25 #define AMP 4 #include \"lab.c\""
+  - group: 排查与复测 分开读当前值和下次值，检查更新晚一拍。
+  - heading "取余 · 相位步长" [level=3]
+  - paragraph: 像钟表走过十二点，余数保留超出的部分。
+  - paragraph: 2400 点表从 2388 加 12 后索引为多少？
+  - text: 本课答案
+  - spinbutton "本课答案": "0"
+  - button "核对本课"
+  - button "逐项验收"
+  - text: 回答正确 · 上次提交 0 · 练习
+  - paragraph: 复核位置 TIM1 预装载、更新中断 · 硬件以 ST 手册和实际板版次为准。
+  - text: 我的操作、预测和结果
+  - textbox "我的操作、预测和结果":
+    - /placeholder: ""
+  - text: Clang 18 · ARM Cortex-M3 · TIM1 · 已编译 5644 B · 真板待验证
+  - button "进入对应实验"
+  - button "首次烧录向导"
+  - heading "本地工程目录" [level=2]
+  - paragraph: firmware / p9-1.c 选择阶段和常量。lab.c 是共享的裸机程序，lut.h 是正弦表，f103.ld 规定代码和内存的位置。各版本共用运行逻辑。实板待验证。
+  - group: 查看 STM32 完整程序
+  - heading "18 项工程" [level=2]
+  - button "01 点灯"
+  - button "02 闪烁"
+  - button "03 串口"
+  - button "04 定时中断"
+  - button "05 固定 PWM"
+  - button "06 可调 PWM"
+  - button "07 中心对齐"
+  - button "08 正弦表"
+  - button "09 单路 SPWM"
+  - button "10 三相"
+  - button "11 互补"
+  - button "12 死区"
+  - button "13 输入捕获"
+  - button "14 死区测量"
+  - button "15 缓冲上传"
+  - button "16 上位机"
+  - button "17 对照实验"
+  - button "18 独立联调"
+- status

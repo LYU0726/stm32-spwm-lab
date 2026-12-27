@@ -1,0 +1,11 @@
+BEGIN keyboard
+doctor http://127.0.0.1:56051 %USERPROFILE%\AppData\Local\Temp\spwm-Ju7wEX 30004 159.0.8154.113
+click 计数追踪
+observed 峰顶转向
+observed 慢放
+click 接线实验台
+click 虚拟接线
+observed 已保存
+PASS keyboard
+cleanup true
+PASS keyboard count 1 proof <workspace>\outputs\Proof\1798375142821-keyboard

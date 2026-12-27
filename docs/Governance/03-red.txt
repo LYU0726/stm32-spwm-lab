@@ -1,0 +1,87 @@
+✖ reset timestamps are not evidence even with intact sequence numbers (6.9095ms)
+✖ a late N rise can follow the period end before the next N fall (12.9645ms)
+✖ stage 15 can replay a complete raw batch with wraparound (1.0001ms)
+✖ incomplete or reversed edges must not yield a minimum (1.3371ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 113.1632
+
+✖ failing tests:
+
+test at ..\..\work\timing-old\tests\timing.mjs:24:1
+✖ reset timestamps are not evidence even with intact sequence numbers (6.9095ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  '完整' !== '未定'
+
+      at TestContext.<anonymous> (file:///<workspace>/work/timing-old/tests/timing.mjs:26:10)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.start (node:internal/test_runner/test:1306:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:363:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '完整',
+    expected: '未定',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ..\..\work\timing-old\tests\timing.mjs:30:1
+✖ a late N rise can follow the period end before the next N fall (12.9645ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+    assert(late.every((r) => !r.flag))
+
+      at TestContext.<anonymous> (file:///<workspace>/work/timing-old/tests/timing.mjs:38:3)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:363:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at ..\..\work\timing-old\tests\timing.mjs:40:1
+✖ stage 15 can replay a complete raw batch with wraparound (1.0001ms)
+  Error: 帧头或版本不符
+      at parse (file:///<workspace>/work/timing-old/public/serial.mjs:11:11)
+      at TestContext.<anonymous> (file:///<workspace>/work/timing-old/tests/timing.mjs:41:13)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7)
+
+test at ..\..\work\timing-old\tests\timing.mjs:45:1
+✖ incomplete or reversed edges must not yield a minimum (1.3371ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+  '完整' !== '未定'
+
+      at TestContext.<anonymous> (file:///<workspace>/work/timing-old/tests/timing.mjs:49:12)
+      at Test.runInAsyncScope (node:internal/test_runner/test:896:14)
+      at Test.run (node:internal/test_runner/test:1446:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:1018:18)
+      at Test.postRun (node:internal/test_runner/test:1588:19)
+      at Test.run (node:internal/test_runner/test:1511:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:1018:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '完整',
+    expected: '未定',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

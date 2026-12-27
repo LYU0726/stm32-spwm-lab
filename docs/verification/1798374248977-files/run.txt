@@ -1,0 +1,12 @@
+doctor http://127.0.0.1:51790 %USERPROFILE%\AppData\Local\Temp\spwm-2HTKgB 29572 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存原始帧
+click 实验记录
+fill 实验预测 只用于导入复验
+FAIL TimeoutError: locator.setInputFiles: Timeout 2800ms exceeded.
+Call log:
+[2m  - waiting for getByLabel('导入 V1 帧文件', { exact: true })[22m
+
+cleanup true proof <workspace>\outputs\Proof\1798374248977-files

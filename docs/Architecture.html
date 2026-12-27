@@ -1,0 +1,30 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>光轨 LAB · 架构评审</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f5f0;color:#142936;font:16px/1.65 "Microsoft YaHei",sans-serif}main{max-width:1070px;margin:auto;padding:40px 5%}header{border-top:5px solid #142936;padding-top:18px}header b,small,code,.over{font:600 13px/1.65 Consolas,monospace;letter-spacing:.04em;color:#38645d;overflow-wrap:anywhere}body h1{font-size:clamp(30px,5vw,58px);letter-spacing:-.045em;line-height:1.2;font-weight:800;margin:20px 0}article,footer{margin-top:40px;padding-top:22px;border-top:1px solid #aeb8b6}h2 strong{color:#0a775e;margin-right:15px;font-family:Consolas}body h2{font-size:clamp(22px,3vw,30px);line-height:1.35;margin:0 0 12px;font-weight:700}em{font:600 13px Consolas;color:#09644f;background:#d7ede2;padding:4px 8px;display:inline-block}article:last-child em{color:#7d520d;background:#f4e3bf}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:20px 0}figure{background:white;border:1px solid #d6dcda;margin:0;padding:16px}figcaption{font:bold 13px/1.7 Consolas;letter-spacing:1px}.stack{display:flex;flex-direction:column;gap:14px;justify-content:center;min-height:222px;text-align:center}.stack div,.stack span{padding:9px;border:1px solid #88a09b}.stack div{position:relative}.stack div+div:before{content:'↓';position:absolute;top:-19px;left:49%;color:#be3834;font:bold 17px/1 Consolas}.stack .core{background:#173340;border:4px solid #0b675e;color:white;font-weight:bold;padding:19px 6px}.stack .core small{display:block;color:#9be0ca}.stack span{border-style:dashed;font-size:14px}.stack div.core:before,.stack .core+div:before{color:#126554}figure{position:relative}.mermaid{display:block;position:absolute;visibility:hidden;width:90%}.mermaid[data-processed=true]:has(>svg){position:static;visibility:visible;width:100%}.mermaid:has(>svg)+.stack{display:none}pre svg{max-height:225px;margin:auto}.mermaid{min-height:222px;align-content:center}p{margin:9px 0}footer{background:#112e39;color:#fff;padding:22px}footer a{color:#9fead7;text-decoration:underline}footer .over{color:#9fead7}.hot{color:#ae3c2b}a:focus-visible{outline:2px solid #ed7248} @media(max-width:650px){.pair{grid-template-columns:1fr}main{padding-top:22px}.stack{min-height:185px}article{margin-top:26px}}
+</style>
+<script defer src="https://cdn.tailwindcss.com"></script>
+<script type="module">import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";mermaid.initialize({startOnLoad:false,theme:"neutral",securityLevel:"strict",flowchart:{htmlLabels:false}});await mermaid.run({querySelector:".mermaid"})</script></head>
+<body><main class="mx-auto"><header><b>LIGHTTRACE LAB　 /　ARCHITECTURE REVIEW　 ·　 2026.12.27</b><h1>光轨实验室的三处改造</h1>
+<p>实线框为 module　虚线为 seam　<span class="hot">红色箭头表示职责外泄</span>　深色粗框为 deep module</p><code>43cd9cc　/　public/app.js 与 tests/drive.cjs 各在 6 次提交中变更</code></header>
+<section><article id="c1"><h2><strong>01</strong>档案恢复与保存</h2><em>Strong</em>　<small>local-substitutable</small><br><code>public/app.js · server.cjs · tests/drive.cjs</code>
+<div class="pair"><figure><figcaption>BEFORE　/　现状</figcaption><pre class="mermaid">flowchart TB
+ A[文件] --> D[临时预览]
+ B[历史版本] --> E[弹窗预览]
+ C[快照] --> E
+ D --> F[替换页面]
+ E --> F
+ F --> G[异步写入]
+ linkStyle 5 stroke:#be3834,stroke-width:3px
+</pre><div class="stack"><div>备份文件 · 历史版本 · 快照</div><div>两份临时数据 + 按钮参数</div><div>先替换页面，再异步写入</div></div></figure>
+<figure><figcaption>AFTER　/　建议</figcaption><div class="stack"><span>文件　历史　快照</span><div class="core">恢复 module<small>校验 · 预览归属 · 成功提交</small></div><div>已确认的学习档案</div></div></figure></div>
+<p><b>问题　</b>文件、历史和快照各自预览，但恢复先换掉当前页面，再等数据库确认，写入失败时用户可能看到未保存的版本。</p><p><b>增加 depth　</b>删去分散的临时变量。三个 adapter 通过同一 seam 交给恢复 module，只有写入成功才更新页面。</p>
+<p><code>locality</code>　预览校验与冲突处理　 ·　 <code>leverage</code>　三处复用同一 interface</p><p><b>测试　</b>交叉预览、恢复分支和双窗口冲突。</p></article><article id="c2"><h2><strong>02</strong>统一研究证据判定</h2><em>Strong</em>　<small>ports & adapters</small><br><code>public/app.js · public/math.mjs · public/serial.mjs</code>
+<div class="pair"><figure><figcaption>BEFORE　/　现状</figcaption><div class="stack"><div>设备 · 帧文件 · 仿真</div><div>写入后再修改末条记录</div><div>矩阵判断　　论文判断</div></div></figure>
+<figure><figcaption>AFTER　/　建议</figcaption><div class="stack"><span>串口　文件　仿真</span><div class="core">研究记录 module<small>来源 · 去重 · 复测 · 质量</small></div><div>矩阵　论文　回放</div></div></figure></div>
+<p><b>问题　</b>串口和文件分别去重，写入后再补字段。矩阵与论文各自判断能否用作实测，复测链接也可能落到示例上。</p><p><b>增加 depth　</b>去掉写完再补字段的约定。两个 V1 adapter 共享输入 seam，研究记录 module 统一来源、复测和证据资格。</p>
+<p><code>locality</code>　入档时一次判断　 ·　 <code>leverage</code>　矩阵和论文共用 interface</p><p><b>测试　</b>异常仍可复盘，示例不能计为实测。</p></article><article id="c3"><h2><strong>03</strong>让学习入口指向同一课</h2><em>Worth exploring</em>　<small>in-process</small><br><code>public/app.js · tests/drive.cjs</code>
+<div class="pair"><figure><figcaption>BEFORE　/　现状</figcaption><div class="stack"><div>菜单下标 · 页面下标</div><div>核对入口 × 20</div><div>通关入口 × 18</div></div></figure>
+<figure><figcaption>AFTER　/　建议</figcaption><div class="stack"><span>侧栏　地图　清单</span><div class="core">导航 module<small>目的地 · 子页 · 旧档映射</small></div><div>学习页面</div></div></figure></div>
+<p><b>问题　</b>菜单和页面靠相同下标对应。20 个证据入口与 18 个通关入口分别维护数字，容易沿用上次的子页。</p><p><b>增加 depth　</b>移除平行索引。侧栏、地图与清单各为一个 adapter，共用导航 seam，由导航 module 决定目标页和子页。</p>
+<p><code>locality</code>　目的地在一处维护　 ·　 <code>leverage</code>　各入口共用 interface</p><p><b>测试　</b>逐项核对落点和旧档页码。</p></article></section>
+<footer><div class="over">TOP RECOMMENDATION</div><h2>档案恢复与保存</h2><p>用户的笔记、实验和论文都依赖恢复可靠性，先解决保存冲突，三个入口都能受益。</p><a href="#c1">回看第一组对照 ↑</a></footer></main></body></html>

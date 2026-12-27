@@ -1,0 +1,650 @@
+BEGIN navigation
+doctor http://127.0.0.1:62221 %USERPROFILE%\AppData\Local\Temp\spwm-jiJ9yk 30376 159.0.8154.113
+click 故障复盘
+click 学习地图
+click 波形实验室
+observed 为什么测到 5 kHz
+click 学习地图
+click 计数追踪
+click 学习地图
+click 核对课程证据
+click 挑战
+click 学习地图
+click PWM 通关清单
+click 打开 7
+click 接线实验台
+click 采购清单
+click 学习地图
+click 核对课程证据
+click 硬件
+observed 引脚模型
+click 学习地图
+click PWM 通关清单
+click 打开 17
+observed 选择串口
+PASS navigation
+cleanup true
+BEGIN brokenFrame
+doctor http://127.0.0.1:63994 %USERPROFILE%\AppData\Local\Temp\spwm-hK5wYT 28260 159.0.8154.113
+click 研究档案
+fill 实验预测 length=4
+observed 异常原帧已保留
+observed 已保存
+observed R001 · 异常
+click 原始 JSON
+click 条件矩阵
+PASS brokenFrame
+cleanup true
+BEGIN retest
+doctor http://127.0.0.1:64570 %USERPROFILE%\AppData\Local\Temp\spwm-ie2N10 30632 159.0.8154.113
+click 研究档案
+fill 实验预测 length=2
+fill 死区 (μs) length=1
+click 记录仿真
+click 重放最新
+click 缩短死区复测
+fill 实验预测 length=6
+fill 调制比 m length=3
+click 记录仿真
+observed 复测需保持
+fill 调制比 m length=3
+click 记录仿真
+observed R002
+click 重放最新
+observed 表项 600
+click 缩短死区复测
+observed 已是最短死区
+click 实验记录
+PASS retest
+cleanup true
+BEGIN malformed
+doctor http://127.0.0.1:65364 %USERPROFILE%\AppData\Local\Temp\spwm-mKofax 29440 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=2
+observed 已保存
+click 导出备份
+observed 校验失败
+observed 校验失败
+observed 校验失败
+observed 校验失败
+PASS malformed
+cleanup true
+BEGIN conflict
+doctor http://127.0.0.1:49538 %USERPROFILE%\AppData\Local\Temp\spwm-xIwjJH 29132 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=3
+observed 已保存
+click 导出备份
+fill 学习笔记 length=6
+observed 已保存
+observed 即将恢复
+click 确认恢复
+observed 先导出本页再刷新
+expected conflict Failed to load resource: the server responded with a status of 409 (Conflict)
+click 导出备份
+PASS conflict
+cleanup true
+BEGIN branch
+doctor http://127.0.0.1:50570 %USERPROFILE%\AppData\Local\Temp\spwm-pIb9bL 29476 159.0.8154.113
+click 研究档案
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+fill 实验预测 length=3
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+observed 快照 1 项
+click 确认恢复
+observed 已保存
+fill 实验预测 length=6
+click 记录仿真
+observed 已保存
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+click 确认恢复
+observed 已保存
+observed 改做的第二条
+PASS branch
+cleanup true
+BEGIN crossPreview
+doctor http://127.0.0.1:51463 %USERPROFILE%\AppData\Local\Temp\spwm-Yhne7s 29632 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=3
+observed 已保存
+click 导出备份
+fill 学习笔记 length=3
+observed 已保存
+observed 即将恢复
+click 版本历史
+observed 版本乙
+click 关闭 ×
+click 确认恢复
+observed 已保存
+PASS crossPreview
+cleanup true
+BEGIN shortNote
+doctor http://127.0.0.1:52217 %USERPROFILE%\AppData\Local\Temp\spwm-6KtxW3 21972 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+click 撤销配对
+observed 已撤销
+observed 笔记副本 · 仅供核对
+click 只合并笔记
+click 合入笔记
+observed 已保存
+PASS shortNote
+cleanup true
+BEGIN keyboard
+doctor http://127.0.0.1:52890 %USERPROFILE%\AppData\Local\Temp\spwm-gcER8o 27776 159.0.8154.113
+click 计数追踪
+observed 峰顶转向
+observed 慢放
+click 接线实验台
+click 虚拟接线
+observed 已保存
+PASS keyboard
+cleanup true
+BEGIN assisted
+doctor http://127.0.0.1:54288 %USERPROFILE%\AppData\Local\Temp\spwm-U1m3NC 27152 159.0.8154.113
+click 独立挑战
+click 查看提示
+click 关闭 ×
+fill 高电平时间 (μs) length=2
+fill 我的解释 length=9
+click 提交挑战
+click 提交挑战
+observed 已保存
+observed 独立计算通过 0 组
+click 学习地图
+observed 待取得独立计算证据
+click 波形实验室
+click 换题
+observed 12500 Hz
+PASS assisted
+cleanup true
+BEGIN resume
+doctor http://127.0.0.1:54932 %USERPROFILE%\AppData\Local\Temp\spwm-1WVyPA 27856 159.0.8154.113
+fill 开关预测 length=5
+click 切换开关
+observed 高电平 · 3.3 V
+observed 已保存
+doctor http://127.0.0.1:55242 %USERPROFILE%\AppData\Local\Temp\spwm-1WVyPA 29432 159.0.8154.113
+observed 高电平 · 3.3 V
+PASS resume
+cleanup true
+BEGIN pwm
+doctor http://127.0.0.1:55683 %USERPROFILE%\AppData\Local\Temp\spwm-xlHjnM 19188 159.0.8154.113
+click 波形实验室
+fill 占空比 (%) length=2
+observed 75 μs
+fill 频率 (Hz) length=5
+observed 60 μs
+fill 频率 (Hz) length=1
+observed 频率必须大于 0
+fill 频率 (Hz) length=5
+fill 占空比 (%) length=2
+observed 63 μs
+click 专业
+click 占空比
+click 频率
+click 计数追踪
+observed 10 kHz
+click 下一事件
+observed 预装载
+click 注入减半故障
+observed 5 kHz
+click 修复计数周期
+click 独立挑战
+fill 高电平时间 (μs) length=2
+fill 我的解释 length=13
+click 提交挑战
+observed 计算正确
+PASS pwm
+cleanup true
+BEGIN code
+doctor http://127.0.0.1:56528 %USERPROFILE%\AppData\Local\Temp\spwm-D281tc 31144 159.0.8154.113
+click 编程工坊
+click 编译运行
+observed 返回值 100
+fill C 源码 length=30
+click 编译运行
+observed 返回值 80
+fill C 源码 length=25
+click 编译运行
+observed lesson.c:1
+fill C 源码 length=35
+click 编译运行
+observed 运行超时
+PASS code
+cleanup true
+BEGIN board
+doctor http://127.0.0.1:58014 %USERPROFILE%\AppData\Local\Temp\spwm-jUdjIi 31664 159.0.8154.113
+click 接线实验台
+click 检查接线
+observed 缺公共地
+click 补齐地线
+click 检查接线
+observed 虚拟检查通过
+click 识别引脚
+click PA8
+observed TIM1_CH1
+click 采购清单
+observed 预算
+PASS board
+cleanup true
+BEGIN layout
+doctor http://127.0.0.1:58781 %USERPROFILE%\AppData\Local\Temp\spwm-odLuSs 28820 159.0.8154.113
+click 波形实验室
+click 开关与波形
+click 复位
+observed 51 μs
+observed 75 μs
+click 复位
+observed 51 μs
+observed 75 μs
+click 复位
+observed 51 μs
+observed 75 μs
+click 复位
+PASS layout
+cleanup true
+BEGIN research
+doctor http://127.0.0.1:59843 %USERPROFILE%\AppData\Local\Temp\spwm-Vdz6XS 30992 159.0.8154.113
+click 三相仿真
+fill 调制比 m length=3
+fill 相角 (°) length=2
+observed 90%
+click 研究档案
+click 记录仿真
+observed 请先写预测
+fill 实验预测 length=10
+click 记录仿真
+observed R001
+observed 已保存
+observed R001
+observed 实测待验证
+click 重放 R001
+observed 表项
+PASS research
+cleanup true
+BEGIN firmware
+doctor http://127.0.0.1:60614 %USERPROFILE%\AppData\Local\Temp\spwm-bAMGJK 31612 159.0.8154.113
+click 工程课程
+click 18 独立联调
+click 参考
+observed TIM1
+observed 已编译
+click 研究档案
+click 设备接入
+click 载入示例批次
+observed 示例
+PASS firmware
+cleanup true
+BEGIN study
+doctor http://127.0.0.1:61414 %USERPROFILE%\AppData\Local\Temp\spwm-Q4hHPu 27680 159.0.8154.113
+click 学习地图
+fill 今天可用分钟 length=2
+observed 30 / 30 分钟
+click 论文工作台
+fill 章节正文 length=9999
+observed 9999 / 10000
+fill 章节正文 length=10000
+observed 10000 / 10000
+click 答辩训练
+fill 我的回答 length=6
+click 提交回答
+observed 为什么要复测
+PASS study
+cleanup true
+BEGIN backup
+doctor http://127.0.0.1:62085 %USERPROFILE%\AppData\Local\Temp\spwm-txcje4 30828 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=5
+click 导出备份
+fill 学习笔记 length=3
+click 确认恢复
+observed 已保存
+PASS backup
+cleanup true
+BEGIN services
+doctor http://127.0.0.1:62769 %USERPROFILE%\AppData\Local\Temp\spwm-LLi8Xn 31060 159.0.8154.113
+click 档案与设置
+click 预览发送
+observed 没有发送
+click 关闭 ×
+click 开启配对
+observed 撤销配对
+click 撤销配对
+observed 已撤销
+revoked pairing rejected
+PASS services
+cleanup true
+BEGIN mobile
+doctor http://127.0.0.1:63505 %USERPROFILE%\AppData\Local\Temp\spwm-o2FDCM 28248 159.0.8154.113
+touch 390 波形实验室
+touch 390 编程工坊
+touch 390 接线实验台
+touch 390 三相仿真
+touch 390 研究档案
+touch 390 工程课程
+touch 390 学习地图
+touch 390 论文工作台
+touch 390 答辩训练
+touch 390 档案与设置
+touch 820 波形实验室
+touch 820 编程工坊
+touch 820 接线实验台
+touch 820 三相仿真
+touch 820 研究档案
+touch 820 工程课程
+touch 820 学习地图
+touch 820 论文工作台
+touch 820 答辩训练
+touch 820 档案与设置
+PASS mobile
+cleanup true
+BEGIN detail
+doctor http://127.0.0.1:49767 %USERPROFILE%\AppData\Local\Temp\spwm-ZIxNMW 27924 159.0.8154.113
+click 学习地图
+click 零基础起点
+observed 二进制
+click 关闭 ×
+click 接线实验台
+click 虚拟接线
+observed 可拖动
+click 识别引脚
+observed 引脚模型
+click 编程工坊
+click 数组与指针
+click 移除回绕
+observed 首次越界
+click 恢复回绕
+observed 2388 → 0
+click 波形实验室
+click 计数追踪
+click 下一事件
+PASS detail
+cleanup true
+BEGIN evidence
+doctor http://127.0.0.1:50571 %USERPROFILE%\AppData\Local\Temp\spwm-hn1d9D 27660 159.0.8154.113
+click 接线实验台
+click 识别引脚
+observed Avandalen
+click 工程课程
+click 09 单路 SPWM
+click 逐项验收
+observed 20 项
+observed 缺少证据
+click 关闭 ×
+click 练习
+fill 本课答案 length=1
+click 核对本课
+observed 回答正确
+click 研究档案
+click 实验记录
+fill 实验预测 length=4
+click 记录仿真
+click 条件矩阵
+click 导出 Excel
+click 档案与设置
+click 导出研究档案
+observed 校验失败
+PASS evidence
+cleanup true
+BEGIN robust
+doctor http://127.0.0.1:51482 %USERPROFILE%\AppData\Local\Temp\spwm-H5mYPB 30476 159.0.8154.113
+click 波形实验室
+click 开关与波形
+fill 占空比 (%) length=1
+observed 恒定电平
+fill 占空比 (%) length=3
+observed 恒定电平
+click 接线实验台
+click 虚拟接线
+click 复位案例
+click 补齐地线
+click 添加接线
+click 检查接线
+observed 电平不符
+click 板.GND—串.5V ×
+click 添加接线
+click 检查接线
+observed 供电冲突
+click 板.GND—下载.供电 ×
+click 添加接线
+click 检查接线
+observed 复用冲突
+click 板.GND—板.PA9 ×
+click 档案与设置
+click 应用设置
+click 接线实验台
+click 识别引脚
+click PB0
+observed TIM3_CH3
+click 三相仿真
+click 查表与死区
+observed 0xCD
+click 频谱练习
+observed 有效值
+click 论文工作台
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+observed 已核文献 9 / 10 · 已核外文 1 / 2
+fill 文献题名 length=6
+fill DOI 或完整出处 length=4
+click 登记文献
+observed 已核文献 10 / 10 · 已核外文 2 / 2
+fill 文献题名 length=5
+fill DOI 或完整出处 length=3
+click 登记文献
+observed 出处缺失或重复
+PASS robust
+cleanup true
+BEGIN archive
+doctor http://127.0.0.1:53527 %USERPROFILE%\AppData\Local\Temp\spwm-jbaJOB 14500 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存示例记录
+click 实验记录
+observed 示例
+fill 实验预测 length=2
+click 保存理论推导
+observed 理论
+click 条件矩阵
+click 选取 11
+fill 实验预测 length=5
+click 记录仿真
+click 重放最新
+observed 存在风险
+observed 未定
+observed Δt
+click 保存游标
+observed 游标已记录
+click 档案与设置
+click 快照恢复
+observed 每日与实验快照
+observed 实验快照
+click 关闭 ×
+click 选择移交材料
+click 导出所选
+PASS archive
+cleanup true
+BEGIN pairing
+doctor http://127.0.0.1:54277 %USERPROFILE%\AppData\Local\Temp\spwm-mvL11O 30964 159.0.8154.113
+click 档案与设置
+fill 学习笔记 length=4
+click 开启配对
+observed 已保存
+click 接收笔记
+observed 平板笔记
+click 合入笔记
+click 撤销配对
+observed 已保存
+click 答辩训练
+observed 反例
+fill 我的回答 length=11
+click 提交回答
+observed 12 kHz
+click 重新练习
+observed 现场操作
+click 档案与设置
+click 版本历史
+observed 版本差异
+click 关闭 ×
+PASS pairing
+cleanup true
+BEGIN guided
+doctor http://127.0.0.1:55543 %USERPROFILE%\AppData\Local\Temp\spwm-9p1tTo 13040 159.0.8154.113
+click 编程工坊
+click 比较值实训
+click 参考实现
+click 验证函数
+observed 4 / 4
+click 波形实验室
+click 故障复盘
+click 开始故障演练
+observed 5000 Hz
+fill 我的假设 length=6
+click 复测修复
+observed 10000 Hz
+click 学习地图
+click PWM 通关清单
+observed 18 个环节
+observed 待硬件验证
+click 关闭 ×
+PASS guided
+cleanup true
+BEGIN accuracy
+doctor http://127.0.0.1:56414 %USERPROFILE%\AppData\Local\Temp\spwm-k7aAH6 29448 159.0.8154.113
+click 三相仿真
+click 查表与死区
+observed 两次量化
+observed 0.61
+fill 载波序号 length=3
+observed 2388
+click 工程课程
+click 01 点灯
+click 首次烧录向导
+click 先查驱动与线序
+observed 实物仍待验证
+click 关闭 ×
+PASS accuracy
+cleanup true
+BEGIN files
+doctor http://127.0.0.1:56875 %USERPROFILE%\AppData\Local\Temp\spwm-oOCJKt 30356 159.0.8154.113
+click 研究档案
+click 设备接入
+click 载入示例批次
+click 保存原始帧
+click 实验记录
+fill 实验预测 length=7
+observed 来源保留为示例
+click 重放最新
+click 附上当前波形
+observed 截图已关联
+click 档案与设置
+click 导出备份
+PASS files
+cleanup true
+BEGIN progress
+doctor http://127.0.0.1:57783 %USERPROFILE%\AppData\Local\Temp\spwm-MBhJVe 30812 159.0.8154.113
+click 接线实验台
+click 电路基础
+click 切换开关
+observed 短路风险
+observed 10 mA
+click 切换开关
+observed 压降 0 V
+click 学习地图
+fill 今天可用分钟 length=2
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+observed 30 / 30 分钟
+click 首项延期
+click 档案与设置
+fill 学习笔记 length=5
+click 放入回收站
+click 恢复上条笔记
+click 应用设置
+click 波形实验室
+click 开关与波形
+fill 占空比 (%) length=2
+click 论文工作台
+fill 图表编号与文件名 length=3
+fill 引用文献编号 length=3
+fill 引用实验编号 length=4
+click 检查章节
+observed 未找到实验编号
+observed 文献未登记
+observed 图表编号格式
+click 关闭 ×
+PASS progress
+cleanup true
+BEGIN signals
+doctor http://127.0.0.1:58610 %USERPROFILE%\AppData\Local\Temp\spwm-qbK1OI 31280 159.0.8154.113
+click 三相仿真
+click 单位圆与三相
+fill 调制比 m length=3
+observed 10 → +1
+observed 01 → −1
+observed 00 → 0
+click 频谱练习
+observed 非整周期
+observed 50 Hz
+click 研究档案
+click 实验记录
+fill 实验预测 length=4
+fill 调制比 m length=3
+fill 死区 (μs) length=1
+click 记录仿真
+click 重放最新
+observed 表项 600
+observed 表项 600
+observed 表项 600
+observed 表项 600
+observed 表项 600
+fill 游标 A (μs) length=1
+fill 游标 B (μs) length=1
+click 保存游标
+observed 已保存
+observed Δt 2 μs
+observed 表项 600
+PASS signals
+cleanup true
+PASS all count 31 proof <workspace>\work\交付复验 0w27zkzg\Proof\1798376121997-all

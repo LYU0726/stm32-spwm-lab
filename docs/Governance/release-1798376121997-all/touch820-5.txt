@@ -1,0 +1,55 @@
+- banner:
+  - button "菜单"
+  - text: STM32 / 三相 SPWM 本地学习 已保存
+  - button "切换明暗"
+  - button "专注模式"
+- main:
+  - text: STM32 / LAB 06
+  - heading "工程课程" [level=1]
+  - heading "工程 1 · 点灯" [level=2]
+  - button "教学"
+  - button "练习"
+  - button "挑战"
+  - button "参考"
+  - paragraph: PC13 是可由程序控制的数字引脚。先给 GPIOC 打开时钟，再把引脚设成推挽输出。板载灯若接向电源，输出低才亮。
+  - text: 先理解现象，再逐行读对应寄存器。试把 LED(1) 改为 LED(0)，解释为什么灯灭。
+  - paragraph: 观察板载灯。HSE 8 MHz × 9 → 72 MHz。
+  - text: "#define STAGE 1 #define BLINK 500 #define DUTY 50 #define AMP 6 #include \"lab.c\""
+  - group: 排查与复测 核对 PC13 极性，若不亮先测 3.3 V，再查 BOOT0。
+  - heading "GPIO 输出 · 低电平有效" [level=3]
+  - paragraph: 像开关接通回路，但引脚有电流限制。
+  - paragraph: 接向 3.3 V 的板载灯点亮时，引脚应输出几？
+  - text: 本课答案
+  - spinbutton "本课答案"
+  - button "核对本课"
+  - button "逐项验收"
+  - paragraph: 复核位置 GPIO 端口配置、BSRR · 硬件以 ST 手册和实际板版次为准。
+  - text: 我的操作、预测和结果
+  - textbox "我的操作、预测和结果":
+    - /placeholder: ""
+  - text: Clang 18 · ARM Cortex-M3 · 已编译 532 B · 真板待验证
+  - button "进入对应实验"
+  - button "首次烧录向导"
+  - heading "本地工程目录" [level=2]
+  - paragraph: firmware / p1-0.c 选择阶段和常量。lab.c 是共享的裸机程序，lut.h 是正弦表，f103.ld 规定代码和内存的位置。各版本共用运行逻辑。实板待验证。
+  - group: 查看 STM32 完整程序
+  - heading "18 项工程" [level=2]
+  - button "01 点灯"
+  - button "02 闪烁"
+  - button "03 串口"
+  - button "04 定时中断"
+  - button "05 固定 PWM"
+  - button "06 可调 PWM"
+  - button "07 中心对齐"
+  - button "08 正弦表"
+  - button "09 单路 SPWM"
+  - button "10 三相"
+  - button "11 互补"
+  - button "12 死区"
+  - button "13 输入捕获"
+  - button "14 死区测量"
+  - button "15 缓冲上传"
+  - button "16 上位机"
+  - button "17 对照实验"
+  - button "18 独立联调"
+- status
