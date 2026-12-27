@@ -100,9 +100,20 @@ export function analyze(b) {
       )
     : null;
   let ideal = (Math.sqrt(3) * m) / 2,
-    problem = rows.filter(
-      (r) => !r.edges?.[0] || r.edges[0].some((v) => v == null),
-    );
+    problem = rows.filter((r, i) => {
+      const edge = r.edges?.[0],
+        next = rows[(i + 1) % rows.length]?.edges?.[0];
+      return (
+        !Array.isArray(edge) ||
+        edge.length !== 4 ||
+        !edge.every(
+          (t, j) => Number.isInteger(t) && t >= 0 && (!j || t > edge[j - 1]),
+        ) ||
+        edge[0] >= 2 * arr ||
+        !next ||
+        edge[3] >= 2 * arr + next[0]
+      );
+    });
   let complete = valid && !problem.length;
   let gaps = complete
     ? rows.flatMap((r) => {

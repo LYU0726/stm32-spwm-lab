@@ -924,7 +924,7 @@ const logs = () =>
 function matrix() {
   return panel(
     "三组对照实验",
-    `<p>11 个条件位，9 种组合。相同编号只算一次。先选条件，再填写预测。峰值由整周期生效比较值推算，不代表实测电压。</p>${table(
+    `<p>11 个条件位，9 种组合。相同编号只算一次。先选条件，再填写预测。仿真峰值由模型比较值推算，V1 上报值未证实生效，不代表实测电压。</p>${table(
       ["组别", "kHz", "m", "μs", "理论最窄 μs", "仿真编号", "实测编号", "操作"],
       slots.map(([f, m, d], i) => {
         let hit = (src) =>
@@ -984,7 +984,7 @@ ${note(
         .join(", ") ||
       "请核对帧连续性"),
 )}
-<p>${a.minimum === null ? "不可报告整周期最小值，请排除过捕获、丢帧及不完整边沿。" : "主端最短有效宽度 " + num(a.minimum, 5) + " μs，双向死区范围 " + num(a.minDead, 5) + "～" + num(a.maxDead, 5) + " μs。" + btn("set:cursor:" + a.minimumIndex, "定位最短脉冲")}</p><p>AB = (CCR_A − CCR_B) / ARR　50 Hz 单边归一化峰值 ${a.peak == null ? "缺样或标志异常，禁止计算" : num(a.peak, 6)}。理论 √3 m/2 = ${num(a.ideal, 6)}。相对偏差以理论值为分母，${a.error == null ? "不可计算" : num(a.error, 4) + "%"}。</p>`;
+<p>${a.minimum === null ? "不可报告整周期最小值，请排除过捕获、丢帧及不完整边沿。" : "主端最短有效宽度 " + num(a.minimum, 5) + " μs，双向死区范围 " + num(a.minDead, 5) + "～" + num(a.maxDead, 5) + " μs。" + btn("set:cursor:" + a.minimumIndex, "定位最短脉冲")}</p><p>${r.source === "实测" ? "V1 比较值由固件推算，无法证明实际生效，以下峰值仅供对照。" : ""}AB = (CCR_A − CCR_B) / ARR　50 Hz 单边归一化峰值 ${a.peak == null ? "缺样或标志异常，禁止计算" : num(a.peak, 6)}。理论 √3 m/2 = ${num(a.ideal, 6)}。相对偏差以理论值为分母，${a.error == null ? "不可计算" : num(a.error, 4) + "%"}。</p>`;
 }
 function paint() {
   let canvas = $("#scopePlot");
@@ -1035,7 +1035,7 @@ function paint() {
       ctx.beginPath();
       ctx.setLineDash([[], [18, 6], [5, 4]][k]);
       ctx.lineWidth = 4;
-      for (let row of b.rows) {
+      for (let [index, row] of b.rows.entries()) {
         let z = row.i * t;
         if (z + t < start || z > start + win) continue;
         let e = row.edges[k];
@@ -1046,8 +1046,20 @@ function paint() {
         }
         let level = j ? y : y + 54,
           op = j ? y + 54 : y;
-        ctx.moveTo(X(z), level);
+        const prev = b.rows[(index + b.rows.length - 1) % b.rows.length];
+        const carry = prev.edges[k][3] - 2 * b.arr;
+        if (
+          j &&
+          carry > 0 &&
+          !prev.flag &&
+          (prev.i + 1) % (20 * b.f) === row.i
+        ) {
+          ctx.moveTo(X(z), op);
+          ctx.lineTo(X(z + carry / 72), op);
+          ctx.lineTo(X(z + carry / 72), level);
+        } else ctx.moveTo(X(z), level);
         for (let n of j ? [0, 3] : [1, 2]) {
+          if (e[n] > 2 * b.arr) break;
           let x = X(z + e[n] / 72);
           ctx.lineTo(x, level);
           ctx.lineTo(x, op);
@@ -1249,7 +1261,7 @@ function devicePanel() {
       "setting",
       "目标组合 · kHz / m / μs",
       slots.map((a, i) => String.fromCharCode(i + 97) + "　" + a.join(" / ")),
-    )}${btn("config", "确认调参")}${input("boardRev", "板型 / 版次 / 购买来源")}${input("equipment", "仪器、时间基准与预登记允差")}${area("predict", "实验预测")}${btn("capture", "采集整周期", "primary")}<pre style="max-height:300px">${esc(serialData || "等待原始帧")}</pre>${btn("saveframe", "保存原始帧")}<p>实测只采 A、AN。TIM3 计数器按 65536 回绕，按相邻边沿差复原，横轴首个边沿以比较值定位，绝对相位需仪器核对。异常批次不能用于定论。</p>${area("unplug", "断开串口后的独立仪器观察")}${area("restart", "重新上电后的独立仪器观察")}`,
+    )}${btn("config", "确认调参")}${input("boardRev", "板型 / 版次 / 购买来源")}${input("equipment", "仪器、时间基准与预登记允差")}${area("predict", "实验预测")}${btn("capture", "采集整周期", "primary")}<pre style="max-height:300px">${esc(serialData || "等待原始帧")}</pre>${btn("saveframe", "保存原始帧")}<p>实测只采 A、AN。仅在相邻 AN 下降沿的间隔与同源时钟推算值逐拍一致时通过连续性检查，任何偏差先记未定。TIM3 计数器按 65536 回绕，按相邻边沿差复原，横轴首个边沿以比较值定位，绝对相位需仪器核对。异常批次不能用于定论。</p>${area("unplug", "断开串口后的独立仪器观察")}${area("restart", "重新上电后的独立仪器观察")}`,
   );
 }
 async function exchange(cmd, end) {

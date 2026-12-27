@@ -107,7 +107,7 @@ void reset(void){
  }
  setup(10,AMP,2);
  if(STAGE==8){for(u32 k=0;k<2400;k++){number(k);col(10000+sine[k]);str("\n");}}
- if(STAGE==15)capture();
+ if(STAGE==15){status();capture();}
  for(;;){
   if(STAGE>=13&&STAGE<15&&!waiting&&!recording&&!filled)waiting=1;
   if(STAGE>=16&&(U(0)&32)){
