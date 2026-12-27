@@ -108,6 +108,95 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async branch() {
+    await click("研究档案");
+    async function add(note) {
+      await fill("实验预测", note);
+      await click("记录仿真");
+      await see("已保存");
+    }
+    await add("第一条");
+    await add("第二条");
+    await click("档案与设置");
+    await click("快照恢复");
+    await see("每日与实验快照");
+    const entries = () =>
+      p.getByRole("dialog").getByRole("button", { name: /^experiment-/ });
+    assert.equal(await entries().count(), 2);
+    await entries().last().click();
+    await see("快照 1 项");
+    await click("确认恢复");
+    await see("已保存");
+    await add("改做的第二条");
+    await click("档案与设置");
+    await click("快照恢复");
+    await see("每日与实验快照");
+    assert.equal(await entries().count(), 3);
+    await entries().first().click();
+    await click("确认恢复");
+    await see("已保存");
+    await p.reload();
+    await see("改做的第二条");
+  },
+  async crossPreview() {
+    await click("档案与设置");
+    await fill("学习笔记", "文件甲");
+    await see("已保存");
+    const [backup] = await Promise.all([
+      p.waitForEvent("download"),
+      click("导出备份"),
+    ]);
+    await fill("学习笔记", "版本乙");
+    await see("已保存");
+    await field("导入备份").setInputFiles(await backup.path());
+    await see("即将恢复");
+    await click("版本历史");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /^\d+ · / })
+      .first()
+      .click();
+    await see("版本乙");
+    await click("关闭 ×");
+    await click("确认恢复");
+    await see("已保存");
+    await p.reload();
+    assert.equal(await field("学习笔记").inputValue(), "文件甲");
+  },
+
+  async shortNote() {
+    await click("档案与设置");
+    await fill("学习笔记", "新版笔记");
+    await click("开启配对");
+    await see("已保存");
+    const link = await field("配对链接").inputValue(),
+      peerContext = await contextFor(link),
+      peer = await peerContext.newPage();
+    try {
+      await peer.goto(link);
+      const remote = peer.getByLabel("学习笔记", { exact: true });
+      await remote.fill("笔记");
+      await peer.getByText("已保存", { exact: true }).waitFor();
+      await click("接收笔记");
+      await button("合入笔记").first().waitFor();
+      assert.equal(await button("合入笔记").count(), 1);
+      const [note] = await Promise.all([
+        peer.waitForEvent("download"),
+        peer.getByRole("button", { name: "导出笔记副本" }).click(),
+      ]);
+      await click("撤销配对");
+      await field("导入备份").setInputFiles(await note.path());
+      await see("笔记副本");
+      await click("只合并笔记");
+      assert.equal(await button("合入笔记").count(), 1);
+      await click("合入笔记");
+      await see("已保存");
+      await p.reload();
+      assert.equal(await field("学习笔记").inputValue(), "新版笔记\n笔记");
+    } finally {
+      await peerContext.close();
+    }
+  },
   async keyboard() {
     await click("计数追踪");
     await button("慢放").press("Enter");
@@ -511,6 +600,7 @@ const journeys = {
     await shot("critical");
     await click("档案与设置");
     await click("快照恢复");
+    await see("每日与实验快照");
     await see("实验快照");
     await click("关闭 ×");
     await click("选择移交材料");
@@ -541,6 +631,7 @@ const journeys = {
     await remote.fill("平板笔记");
     await peer.getByText("已保存", { exact: true }).waitFor();
     await click("接收笔记");
+    await button("合入笔记").first().waitFor();
     await see("平板笔记");
     assert.equal(await field("学习笔记").inputValue(), "电脑笔记");
     assert.equal(await button("合入笔记").count(), 1);

@@ -45,10 +45,16 @@ let { id, value } = await api("state"),
 function save() {
   pending++;
   $("#save").textContent = "保存中";
+  if (paired && s.notes.length > 10000) {
+    pending--;
+    $("#save").textContent = "超过 10000 字符，未保存";
+    return queue;
+  }
   let value = paired ? { client, notes: s.notes } : structuredClone(s);
   queue = queue
     .then(() => api("state", { id, value }))
     .then((x) => {
+      delete s.error;
       id = x.id;
     })
     .catch((e) => {
@@ -1694,9 +1700,30 @@ const question = () =>
       (s.exam === "限时压力" ? '<div id="countdown"></div>' : ""),
   );
 function settings() {
+  if (paired)
+    return (
+      panel(
+        "配对笔记",
+        area("notes", "学习笔记") +
+          note(
+            "最多 10000 字符。内容先回传到电脑的临时收件箱，合并前请保留副本。",
+          ) +
+          btn("exportNote", "导出笔记副本"),
+      ) + services()
+    );
   return `<div class="split"><div>${panel("本地学习档案", area("notes", "学习笔记") + `<div class="row">${btn("trash", "放入回收站")}${btn("restoreNote", "恢复上条笔记")}${btn("history", "版本历史")}${btn("snapshots", "快照恢复")}</div><h3>备份与迁移</h3>${btn("backup", "导出备份", "primary")} ${btn("archive", "导出研究档案")} ${btn("exportSettings", "选择移交材料")}<label>导入备份<input type=file accept=".json" id="import" aria-label="导入备份"></label><div id="preview"></div>${s.conflicts.map((t, i) => note(esc(t) + btn("mergeNote:" + i, "合入笔记"))).join("")}`)}${panel("真实新手验收", select("trial", "任务", ["识别板卡", "首次烧录", "计算周期", "排查故障", "对照实验", "反向讲解"]) + area("trialNote", "环境、帮助、误解、失败和重试") + select("trialResult", "实际结果", ["待测试", "独立完成", "提示后完成", "未通过"]) + btn("trialSave", "登记真实观察") + note(s.trials.length ? "已登记 " + s.trials.length + " 次，导出研究档案查看。" : "无人参与，待测试"))}</div><div>${panel("工作区", input("username", "本地档案名称") + select("theme", "主题", ["场景", "浅色", "深色", "系统"]) + select("layout", "布局", ["分屏", "单列"]) + input("ratio", "主面板比例", "type=range min=45 max=70") + btn("defaultLayout", "恢复默认布局") + "<small>　Alt + F 切换专注</small>" + select("quality", "画质", ["自动", "低", "中", "高"]) + check("show", "专业演示，隐藏游戏元素") + check("quiet", "减少动态效果") + check("sound", "操作音") + check("music", "原创背景音乐") + btn("apply", "应用设置"))}${services()}</div></div>`;
 }
-let staged;
+let staged, imported;
+function queueNote(notes) {
+  if (
+    !notes ||
+    s.notes === notes ||
+    s.conflicts.includes(notes) ||
+    s.mergedNotes?.includes(notes)
+  )
+    return;
+  s.conflicts.push(notes);
+}
 async function checksum(body) {
   return Array.from(
     new Uint8Array(
@@ -1708,9 +1735,23 @@ async function checksum(body) {
 }
 document.addEventListener("change", async (e) => {
   if (e.target.id !== "import" || !e.target.files[0]) return;
-  staged = null;
+  imported = null;
   try {
     let data = JSON.parse(await e.target.files[0].text());
+    if (
+      data.format === "lighttrace-notes-1" &&
+      typeof data.notes === "string" &&
+      data.notes.length <= 10000
+    ) {
+      imported = { notes: data.notes };
+      $("#preview").innerHTML = note(
+        "笔记副本 · 仅供核对，不覆盖电脑档案。<pre>" +
+          esc(imported.notes) +
+          "</pre>" +
+          btn("merge", "只合并笔记"),
+      );
+      return;
+    }
     if (
       data.format !== 1 ||
       (await checksum(JSON.stringify(data.value))) !== data.hash ||
@@ -1720,14 +1761,14 @@ document.addEventListener("change", async (e) => {
       !Array.isArray(data.value.attempts)
     )
       throw Error("版本或校验失败");
-    staged = data.value;
+    imported = data.value;
     $("#preview").innerHTML = note(
       "即将恢复 " +
-        staged.records.length +
+        imported.records.length +
         " 项实验与 " +
-        staged.attempts.length +
+        imported.attempts.length +
         " 次练习。原版本留在历史中。" +
-        btn("restore", "确认恢复") +
+        btn("restore:file", "确认恢复") +
         btn("merge", "只合并笔记"),
     );
   } catch {
@@ -1923,8 +1964,17 @@ Object.assign(actions, {
   apply() {
     audioMode();
   },
+  exportNote() {
+    if (!s.notes || s.notes.length > 10000)
+      return (toast("笔记副本需 1～10000 字符"), false);
+    download(
+      "光轨笔记.json",
+      JSON.stringify({ format: "lighttrace-notes-1", notes: s.notes }),
+    );
+    return false;
+  },
   async backup() {
-    let value = paired ? { client, notes: s.notes } : structuredClone(s);
+    const value = structuredClone(s);
     download(
       "光轨备份.json",
       JSON.stringify({
@@ -1939,9 +1989,11 @@ Object.assign(actions, {
     download("毕业研究档案.json", JSON.stringify(archiveData(), null, 2));
     return false;
   },
-  restore() {
-    if (!staged) return false;
-    s = staged;
+  restore(kind) {
+    const chosen = kind === "file" ? imported : staged;
+    if (!chosen?.records) return false;
+    s = chosen;
+    imported = null;
     staged = null;
     delete s.error;
     $("dialog").close();
@@ -1955,15 +2007,13 @@ Object.assign(actions, {
       s.notes += [s.notes ? "\n" : "", s.trash.pop()].join("");
   },
   merge() {
-    if (
-      staged.notes &&
-      s.notes !== staged.notes &&
-      !s.conflicts.includes(staged.notes)
-    )
-      s.conflicts.push(staged.notes);
+    if (imported) queueNote(imported.notes);
+    imported = null;
   },
   mergeNote(i) {
-    s.notes += "\n" + s.conflicts.splice(i, 1)[0];
+    const [note] = s.conflicts.splice(i, 1);
+    (s.mergedNotes ??= []).push(note);
+    s.notes = [s.notes, note].filter(Boolean).join("\n");
   },
   async history() {
     let list = await api("history");
@@ -2065,8 +2115,7 @@ Object.assign(actions, {
     pairMessage = "已撤销";
   },
   async inbox() {
-    for (let t of await api("inbox"))
-      if (!s.conflicts.includes(t) && !s.notes.includes(t)) s.conflicts.push(t);
+    for (let t of await api("inbox")) queueNote(t);
     toast("收到的副本显示在备份下方");
   },
   async storeAI() {

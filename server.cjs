@@ -124,13 +124,12 @@ async function serve(r, res) {
         }
         if (url === "/state" && r.method === "POST") {
           let data = await read(r);
-          if (
-            typeof data.value?.notes === "string" &&
-            data.value.notes &&
-            data.value.notes.length < 10000 &&
-            data.value.notes !== JSON.parse(current().body).notes
-          )
-            inbox.set(String(data.value.client).slice(0, 72), data.value.notes);
+          const { notes, client } = data.value;
+          if (typeof notes !== "string" || notes.length > 10000 || !client)
+            return out({ error: "配对笔记最多 10000 字符，尚未保存" }, 400);
+          if (!notes || notes === JSON.parse(current().body).notes)
+            inbox.delete(client);
+          else inbox.set(client, notes);
           return out({ id: data.id });
         }
         if (!url.startsWith("/firmware/") || r.method !== "GET")
@@ -147,15 +146,30 @@ async function serve(r, res) {
       if (url === "/state") {
         if (data.id !== current().id)
           return out({ error: "另一个窗口已修改，请先导出本页再刷新" }, 409);
-        let id = db
-          .prepare("insert into history(stamp,body) values(?,?)")
-          .run(
-            new Date().toISOString(),
-            JSON.stringify(data.value),
-          ).lastInsertRowid;
-        db.prepare("delete from history where id<=?").run(id - 80);
-        if (data.value.records?.length)
-          snapshot("experiment-" + data.value.records.length);
+        const previous = JSON.parse(current().body).records ?? [];
+        const next = data.value.records;
+        const changed =
+          next?.length &&
+          (next.length > previous.length ||
+            (JSON.stringify(next.at(-1)) !== JSON.stringify(previous.at(-1)) &&
+              next.length === previous.length));
+        const body = JSON.stringify(data.value);
+        db.exec("BEGIN IMMEDIATE");
+        let id;
+        try {
+          id = db
+            .prepare("insert into history(stamp,body) values(?,?)")
+            .run(new Date().toISOString(), body).lastInsertRowid;
+          db.prepare("delete from history where id<=?").run(id - 80);
+          if (changed)
+            snapshot(
+              "experiment-" + String(id).padStart(12, "0") + "-" + next.length,
+            );
+          db.exec("COMMIT");
+        } catch (e) {
+          db.exec("ROLLBACK");
+          throw e;
+        }
         return out({ id });
       }
       if (url === "/compile")
@@ -196,7 +210,11 @@ async function serve(r, res) {
         fs
           .readdirSync(home)
           .filter((n) => /^(day|experiment)-[\d-]+\.json$/.test(n))
-          .reverse(),
+          .sort(
+            (a, b) =>
+              fs.statSync(path.join(home, b)).mtimeMs -
+              fs.statSync(path.join(home, a)).mtimeMs,
+          ),
       );
     if (/^\/snap\/(day|experiment)-[\d-]+\.json$/.test(url))
       return out(
