@@ -1,12 +1,13 @@
 {
   "name": "lighttrace-spwm-lab",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "description": "光轨 · STM32 SPWM 学习实验室",
   "scripts": {
     "start": "node server.cjs",
     "build": "node firmware/build.cjs",
-    "test": "node --test tests/math.mjs tests/boundary.mjs tests/serial.mjs tests/timing.mjs tests/services.cjs tests/runner.cjs && node tests/firmware.cjs && node tests/firmware-model.cjs && node tests/drive.cjs all"
+    "test": "node --test tests/math.mjs tests/boundary.mjs tests/serial.mjs tests/timing.mjs tests/services.cjs tests/runner.cjs && node tests/firmware.cjs && node tests/firmware-model.cjs && node tests/drive.cjs all",
+    "ci": "npm test"
   },
   "devDependencies": {
     "playwright": "1.62.1"
