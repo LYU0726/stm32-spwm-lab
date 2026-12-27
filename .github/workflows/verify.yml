@@ -1,0 +1,22 @@
+name: Verify LightTrace on Windows
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: [self-hosted, Windows, X64, lighttrace]
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check preinstalled Windows runtime
+        shell: pwsh
+        run: |
+          if (-not $env:LIGHTTRACE_RUNTIME) { throw 'Set LIGHTTRACE_RUNTIME to the verified offline runtime directory' }
+          Copy-Item -LiteralPath (Join-Path $env:LIGHTTRACE_RUNTIME 'zig.exe') -Destination runtime
+          if ((node -p "process.versions.node.split('.')[0]") -ne '26') { throw 'Use Node 26' }
+          node -e "require('playwright')"
+      - name: Run lab checks
+        shell: pwsh
+        run: npm test

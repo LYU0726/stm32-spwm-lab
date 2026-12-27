@@ -2,6 +2,14 @@
 
 **第一次使用**　Windows x64 电脑解压整个目录，双击「启动实验室.cmd」，保留启动窗口。首次启动自动建本机学习档案。看到「波形实验室」后可以断网使用。浏览器未自动打开时，用 Chrome 或 Edge 打开 `http://127.0.0.1:17651`。关闭前等右上角显示已保存，再关启动窗口。相同电脑请只保留一个编辑窗口。
 
+## 从 0.3 升级
+
+先在旧版导出完整备份并关掉旧窗口。将 0.4 解压到新目录，使用相同 Windows 账号启动。已有主档会继续使用。请先核对最近笔记和实验，再做新练习。数据保存在主档目录，切换程序不会回滚数据。
+
+- 文件、历史和快照共用校验。发生版本冲突时，先导出本页，再刷新核对电脑主档。文件预览和弹窗预览各自独立。
+- 串口采集前要确认调参、核对读回，登记板型和仪器。旧档缺少配置回读的实测记录仍可回放，不能计入已核查的实测。示例或坏帧也不能证明实物结果。需要复测时，在示波器先选载波位置，再点「缩短死区复测」。保持来源、载波、调制比和表项一致，2 μs 已是下限。
+- 从侧栏可回到上次子页。地图、计划和清单直接打开对应学习内容。提示后重交原题仍算提示后作答。
+
 ## 第一天的两小时
 
 |时间|实际操作|自己检查|
@@ -37,3 +45,4 @@
 ## 复验
 
 用户版已附运行环境。开发者从 Lab 运行 `runtime\node.exe firmware/build.cjs` 重新构建，通过 `runtime\node.exe tests/firmware.cjs` 检查 ARM 文件。浏览器验证另需 Chrome 和 Playwright 1.62.1，见 [项目验证技能](.cursor/skills/verify-spwm-lab/SKILL.md)。测试档案与个人主档隔离。开发者在装有 Chrome、Playwright 及随包工具链的 Windows 环境运行 npm test。单独检查流程可用 node tests/drive.cjs list 查看名称。
+手动 CI 入口在 .github/workflows/verify.yml。使用带 lighttrace 标签的独立 Windows x64 测试机，预装 Node 26、Chrome 和 Playwright（NODE_PATH 可见），LIGHTTRACE_RUNTIME 指向已核对的离线包 runtime 目录。运行与本地相同的 npm test。
