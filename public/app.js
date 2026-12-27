@@ -1,3 +1,4 @@
+import { archiveSession, makeBackup } from "./archive.mjs";
 const $ = (q) => document.querySelector(q),
   esc = (x) =>
     String(x ?? "")
@@ -51,6 +52,7 @@ function save() {
     return queue;
   }
   let value = paired ? { client, notes: s.notes } : structuredClone(s);
+  delete value.error;
   queue = queue
     .then(() => api("state", { id, value }))
     .then((x) => {
@@ -1724,55 +1726,66 @@ function queueNote(notes) {
     return;
   s.conflicts.push(notes);
 }
-async function checksum(body) {
-  return Array.from(
-    new Uint8Array(
-      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(body)),
+const archive = archiveSession({
+  validLocation: (v) =>
+    Object.hasOwn(routeOrder, v.route) &&
+    Number.isInteger(v.page) &&
+    !!nav[v.page] &&
+    Number.isInteger(v.stage) &&
+    !!courses[v.stage] &&
+    Object.entries({
+      boardTab: 4,
+      researchTab: 4,
+      tab: 4,
+      codeTab: 3,
+      model: 3,
+      mode: 4,
+      level: 3,
+    }).every(
+      ([key, count]) =>
+        v[key] === undefined ||
+        (Number.isInteger(v[key]) && v[key] >= 0 && v[key] < count),
     ),
-  )
-    .map((x) => x.toString(16).padStart(2, "0"))
-    .join("");
-}
+  async write(value) {
+    await queue;
+    if (s.error) throw Error(s.error);
+    const saved = await api("state", { id, value });
+    id = saved.id;
+  },
+});
+$("dialog").addEventListener("close", () => {
+  staged = null;
+  archive.clear("dialog");
+});
 document.addEventListener("change", async (e) => {
-  if (e.target.id !== "import" || !e.target.files[0]) return;
+  const input = e.target;
+  if (input.id !== "import" || !input.files[0]) return;
+  const view = $("#preview");
   imported = null;
+  view.textContent = "正在校验";
+  input.disabled = true;
   try {
-    let data = JSON.parse(await e.target.files[0].text());
-    if (
-      data.format === "lighttrace-notes-1" &&
-      typeof data.notes === "string" &&
-      data.notes.length <= 10000
-    ) {
-      imported = { notes: data.notes };
-      $("#preview").innerHTML = note(
-        "笔记副本 · 仅供核对，不覆盖电脑档案。<pre>" +
-          esc(imported.notes) +
-          "</pre>" +
-          btn("merge", "只合并笔记"),
-      );
-      return;
-    }
-    if (
-      data.format !== 1 ||
-      (await checksum(JSON.stringify(data.value))) !== data.hash ||
-      !Array.isArray(data.value.records) ||
-      !nav[data.value.page] ||
-      !courses[data.value.stage] ||
-      !Array.isArray(data.value.attempts)
-    )
-      throw Error("版本或校验失败");
-    imported = data.value;
-    $("#preview").innerHTML = note(
-      "即将恢复 " +
-        imported.records.length +
-        " 项实验与 " +
-        imported.attempts.length +
-        " 次练习。原版本留在历史中。" +
-        btn("restore:file", "确认恢复") +
-        btn("merge", "只合并笔记"),
+    const candidate = await archive.file(input.files[0]);
+    if (!input.isConnected) return;
+    imported = candidate;
+    view.innerHTML = note(
+      (candidate.records
+        ? "即将恢复 " +
+          candidate.records.length +
+          " 项实验与 " +
+          candidate.attempts.length +
+          " 次练习。原版本留在历史中。" +
+          btn("restore:file", "确认恢复")
+        : "笔记副本 · 仅供核对，不覆盖电脑档案。<pre>" +
+          esc(candidate.notes) +
+          "</pre>") + btn("merge", "只合并笔记"),
     );
   } catch {
-    $("#preview").textContent = "校验失败或版本不兼容，保留当前档案。";
+    view.textContent =
+      "校验失败或版本不兼容，保留当前档案。请先导出本页再刷新。";
+  } finally {
+    input.disabled = false;
+    input.value = "";
   }
 });
 let audioCtx,
@@ -1975,28 +1988,33 @@ Object.assign(actions, {
   },
   async backup() {
     const value = structuredClone(s);
-    download(
-      "光轨备份.json",
-      JSON.stringify({
-        format: 1,
-        value,
-        hash: await checksum(JSON.stringify(value)),
-      }),
-    );
+    download("光轨备份.json", JSON.stringify(await makeBackup(value)));
     return false;
   },
   archive() {
     download("毕业研究档案.json", JSON.stringify(archiveData(), null, 2));
     return false;
   },
-  restore(kind) {
-    const chosen = kind === "file" ? imported : staged;
-    if (!chosen?.records) return false;
-    s = chosen;
-    imported = null;
-    staged = null;
-    delete s.error;
-    $("dialog").close();
+  async restore(kind = "dialog") {
+    document.body.inert = true;
+    pending++;
+    try {
+      const candidate = await archive.restore(kind);
+      $("dialog").close();
+      s = candidate;
+      imported = null;
+      staged = null;
+      toast("恢复已作为新版本保存");
+    } catch (error) {
+      $("dialog").close();
+      toast(error.message);
+      s.error = error.message;
+    } finally {
+      document.body.inert = false;
+      pending--;
+      draw();
+    }
+    return false;
   },
   trash() {
     if (s.notes) s.trash.push(s.notes);
@@ -2008,6 +2026,7 @@ Object.assign(actions, {
   },
   merge() {
     if (imported) queueNote(imported.notes);
+    archive.clear("file");
     imported = null;
   },
   mergeNote(i) {
@@ -2025,7 +2044,13 @@ Object.assign(actions, {
     );
   },
   async version(i) {
-    staged = await api("version/" + i);
+    try {
+      staged = archive.preview(await api("version/" + i));
+    } catch {
+      $("dialog").close();
+      toast("校验失败，请先导出本页再刷新");
+      return false;
+    }
     return modal(
       "<h2>恢复前核对</h2>" +
         note(
@@ -2584,7 +2609,13 @@ Object.assign(actions, {
     );
   },
   async snap(name) {
-    staged = await api("snap/" + name);
+    try {
+      staged = archive.preview(await api("snap/" + name));
+    } catch {
+      $("dialog").close();
+      toast("校验失败，请先导出本页再刷新");
+      return false;
+    }
     return modal(
       "<h2>快照预览</h2>" +
         note(

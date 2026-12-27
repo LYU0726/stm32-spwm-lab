@@ -108,6 +108,76 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async malformed() {
+    await click("档案与设置");
+    await fill("学习笔记", "保留");
+    await see("已保存");
+    const [backup] = await Promise.all([
+      p.waitForEvent("download"),
+      click("导出备份"),
+    ]);
+    const data = JSON.parse(fs.readFileSync(await backup.path()));
+    for (const invalid of [
+      { records: [{ id: "R001", source: "实测", b: { rows: [] } }] },
+      { route: "不存在" },
+      { conflicts: null },
+      { boardTab: 10 },
+    ]) {
+      const value = { ...data.value, ...invalid },
+        hash = require("node:crypto")
+          .createHash("sha256")
+          .update(JSON.stringify(value))
+          .digest("hex");
+      await field("导入备份").setInputFiles({
+        name: "invalid.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify({ format: 1, value, hash })),
+      });
+      await see("校验失败");
+      assert.equal(await button("确认恢复").count(), 0);
+    }
+    await p.reload();
+    assert.equal(await field("学习笔记").inputValue(), "保留");
+  },
+  async conflict() {
+    await click("档案与设置");
+    await fill("学习笔记", "旧文件");
+    await see("已保存");
+    const [backup] = await Promise.all([
+      p.waitForEvent("download"),
+      click("导出备份"),
+    ]);
+    await fill("学习笔记", "待导出的本页");
+    await see("已保存");
+    await field("导入备份").setInputFiles(await backup.path());
+    await see("即将恢复");
+    const other = await ctx.newPage();
+    await other.goto(url);
+    await other.getByLabel("学习笔记", { exact: true }).fill("另一窗口主档");
+    await other.getByText("已保存", { exact: true }).waitFor();
+    await other.close();
+    const conflict = p.waitForResponse(
+      (r) => r.url() === url + "/state" && r.status() === 409,
+    );
+    await click("确认恢复");
+    await conflict;
+    await see("先导出本页再刷新");
+    const expected = errors.findIndex((e) => e.includes("409 (Conflict)"));
+    if (expected !== -1)
+      log("expected conflict", errors.splice(expected, 1)[0]);
+    assert.equal(await field("学习笔记").inputValue(), "待导出的本页");
+    const [copy] = await Promise.all([
+      p.waitForEvent("download"),
+      click("导出备份"),
+    ]);
+    assert.equal(
+      JSON.parse(fs.readFileSync(await copy.path())).value.notes,
+      "待导出的本页",
+    );
+    await p.reload();
+    assert.equal(await field("学习笔记").inputValue(), "另一窗口主档");
+    await shot("conflict-safe");
+  },
   async branch() {
     await click("研究档案");
     async function add(note) {
@@ -185,8 +255,9 @@ const journeys = {
         peer.getByRole("button", { name: "导出笔记副本" }).click(),
       ]);
       await click("撤销配对");
+      await see("已撤销");
       await field("导入备份").setInputFiles(await note.path());
-      await see("笔记副本");
+      await see("笔记副本 · 仅供核对");
       await click("只合并笔记");
       assert.equal(await button("合入笔记").count(), 1);
       await click("合入笔记");
