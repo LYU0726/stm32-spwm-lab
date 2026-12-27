@@ -272,28 +272,32 @@ Object.assign(actions, {
       at: Date.now(),
       key,
       ok,
-      help: !!s.help,
+      help: !!s.help && (!s.hintKey || s.hintKey === key),
       explain: s.explain,
       result: s.answer,
     });
     s.result = ok
       ? "计算正确，解释待复核。"
       : "再试一次。先把 Hz 换算成 μs，再乘以比例。";
-    s.help = false;
   },
   hint() {
     s.help = true;
+    s.hintKey = s.hz + "/" + s.duty;
+    save();
     return modal(
       "<h2>提示</h2>用 1 000 000 除以 Hz，再乘以占空比的小数形式。本次记录为提示后作答。",
     );
   },
   variant() {
+    const lastDuty = s.duty;
     s.duty = 17 + Math.floor(Math.random() * 67);
+    if (s.duty === lastDuty) s.duty = lastDuty === 83 ? 17 : lastDuty + 1;
     s.hz = 12500;
     s.answer = "";
     s.explain = "";
     s.result = "";
     s.help = false;
+    delete s.hintKey;
   },
   async compile() {
     if (paired) return (toast("仅电脑本机可编译"), false);
@@ -422,7 +426,7 @@ actions.ask = () => {
 function challenge() {
   return panel(
     "独立求出高电平时间",
-    `<p>频率 ${s.hz} Hz，占空比 ${s.duty}%。先预测，再计算到 0.01 μs。向同学解释理由。</p>${input("answer", "高电平时间 (μs)", "type=number step=any")}${area("explain", "我的解释")}<div class="row">${btn("submit", "提交挑战", "primary")}${btn("hint", "查看提示")}${btn("variant", "换题")}</div>${s.result ? note(s.result) : ""}<p>独立计算通过 ${new Set(s.attempts.filter((x) => x.ok && !x.help).map((x) => x.key)).size} 组 · 实板待验证</p>${s.attempts
+    `<p>频率 ${s.hz} Hz，占空比 ${s.duty}%。先预测，再计算到 0.01 μs。向同学解释理由。</p>${input("answer", "高电平时间 (μs)", "type=number step=any")}${area("explain", "我的解释")}<div class="row">${btn("submit", "提交挑战", "primary")}${btn("hint", "查看提示")}${btn("variant", "换题")}</div>${s.result ? note(s.result) : ""}<p>独立计算通过 ${independentPassCount()} 组 · 实板待验证</p>${s.attempts
       .slice()
       .reverse()
       .map(
@@ -1530,7 +1534,7 @@ const routeOrder = {
   答辩冲刺: [8, 4, 3, 5],
   自由探索: [5, 0, 1, 2, 3, 4, 7, 8],
 };
-const xp = () =>
+const independentPassCount = () =>
   new Set(s.attempts.filter((x) => x.ok && !x.help).map((x) => x.key)).size;
 function plan() {
   let minutes = Math.max(0, Math.floor(s.minutes)),
@@ -1560,12 +1564,12 @@ function plan() {
   }</p>${btn("defer", "首项延期")}`;
 }
 function study() {
-  return `<div class="split"><div>${panel("探索路线", btn("primer", "零基础起点", "primary") + btn("passBook", "PWM 通关清单") + select("route", "当前目标", Object.keys(routeOrder)) + '<div id="route">' + routeView() + "</div>")}${panel("知识检索", input("search", "搜索工程和原理") + '<div class="row" id="results">' + results() + "</div>")}${panel("独立能力", `<p>Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。</p><p>PWM 计算　${xp() ? "Lv.3 · 独立通过 " + xp() + " 组" : "待取得独立计算证据"}。讲解、实板与研究分别复核。</p>${btn("review", "复习错题与变式")}${btn("coverage", "核对课程证据")}`)}</div>${panel("今日计划", input("minutes", "今天可用分钟", "type=number min=0 max=1440") + input("deadline", "目标日期", "type=date") + check("hardware", "已有开发板") + '<div id="plan">' + plan() + "</div>")}</div>`;
+  return `<div class="split"><div>${panel("探索路线", btn("primer", "零基础起点", "primary") + btn("passBook", "PWM 通关清单") + select("route", "当前目标", Object.keys(routeOrder)) + '<div id="route">' + routeView() + "</div>")}${panel("知识检索", input("search", "搜索工程和原理") + '<div class="row" id="results">' + results() + "</div>")}${panel("独立能力", `<p>Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。</p><p>PWM 计算　${independentPassCount() ? "Lv.3 · 独立通过 " + independentPassCount() + " 组" : "待取得独立计算证据"}。讲解、实板与研究分别复核。</p>${btn("review", "复习错题与变式")}${btn("coverage", "核对课程证据")}`)}</div>${panel("今日计划", input("minutes", "今天可用分钟", "type=number min=0 max=1440") + input("deadline", "目标日期", "type=date") + check("hardware", "已有开发板") + '<div id="plan">' + plan() + "</div>")}</div>`;
 }
 function routeView() {
   let path = routeOrder[s.route];
-  return `<article class="scope">${s.show ? "" : `<div class="between"><b>研究站 · ${xp() ? "脉冲观察员" : "见习工程师"}</b><span>${xp() * 30} XP</span></div>`}
-<svg viewBox="0 0 640 272" width="100%" aria-label="科研基地导航"><defs><pattern id="iso" patternUnits="userSpaceOnUse" width="72" height="36"><path d="M0 18L36 0L72 18L36 36Z" fill="none" stroke="#30434d"/></pattern></defs><rect width="640" height="272" fill="url(#iso)"/><polyline fill="none" stroke="#fb9365" stroke-dasharray="6 5" stroke-width="3" points="${path.map((j, i) => [85 + (i % 4) * 156, 78 + 116 * Math.floor(i / 4)]).join(" ")}"/>${path.map((j, i) => `<g data-a="go:${j}" transform="translate(${85 + (i % 4) * 156} ${78 + 116 * Math.floor(i / 4)})" style="cursor:pointer"><path d="M-52 -4v15l52 24 52-24V-4" fill="#376369"/><path d="M-52 -4L0 -29L52 -4L0 21Z" fill="#789291" stroke="#a9e3ce"/><path d="M-29 -14V0L0 14L29 0V-14" fill="#1e343e"/><path d="M-29 -14L0 -28L29 -14L0 0Z" fill="#d2ebdf"/><path d="M-15 -20V-40L0 -32V-12L15 -20V-40L0 -48L-15 -40L0 -32L15 -40" fill="#40636a" stroke="${i < xp() ? "#ff8b54" : "#68e6c6"}" stroke-width="2"/><text y="54" fill="white" text-anchor="middle" font-size="16">${nav[j][0]}</text></g>`).join("")}</svg></article>${s.show || s.skip ? "" : note("引导员「小栅」　从观察一束脉冲开始，试着描述它的宽度。独立解出新参数可点亮站点。" + btn("skip", "跳过引导"))}<div class="row">${path.map((j) => btn("go:" + j, nav[j][0])).join("")}</div>`;
+  return `<article class="scope">${s.show ? "" : `<div class="between"><b>研究站 · ${independentPassCount() ? "脉冲观察员" : "见习工程师"}</b><span>${independentPassCount() * 30} XP</span></div>`}
+<svg viewBox="0 0 640 272" width="100%" aria-label="科研基地导航"><defs><pattern id="iso" patternUnits="userSpaceOnUse" width="72" height="36"><path d="M0 18L36 0L72 18L36 36Z" fill="none" stroke="#30434d"/></pattern></defs><rect width="640" height="272" fill="url(#iso)"/><polyline fill="none" stroke="#fb9365" stroke-dasharray="6 5" stroke-width="3" points="${path.map((j, i) => [85 + (i % 4) * 156, 78 + 116 * Math.floor(i / 4)]).join(" ")}"/>${path.map((j, i) => `<g data-a="go:${j}" transform="translate(${85 + (i % 4) * 156} ${78 + 116 * Math.floor(i / 4)})" style="cursor:pointer"><path d="M-52 -4v15l52 24 52-24V-4" fill="#376369"/><path d="M-52 -4L0 -29L52 -4L0 21Z" fill="#789291" stroke="#a9e3ce"/><path d="M-29 -14V0L0 14L29 0V-14" fill="#1e343e"/><path d="M-29 -14L0 -28L29 -14L0 0Z" fill="#d2ebdf"/><path d="M-15 -20V-40L0 -32V-12L15 -20V-40L0 -48L-15 -40L0 -32L15 -40" fill="#40636a" stroke="${i < independentPassCount() ? "#ff8b54" : "#68e6c6"}" stroke-width="2"/><text y="54" fill="white" text-anchor="middle" font-size="16">${nav[j][0]}</text></g>`).join("")}</svg></article>${s.show || s.skip ? "" : note("引导员「小栅」　从观察一束脉冲开始，试着描述它的宽度。独立解出新参数可点亮站点。" + btn("skip", "跳过引导"))}<div class="row">${path.map((j) => btn("go:" + j, nav[j][0])).join("")}</div>`;
 }
 const results = () =>
   courses
@@ -2676,7 +2680,7 @@ Object.assign(actions, {
       s.practiceResult?.cases.every((c) => c[3] === "返回值 " + c[2]),
       s.pinSeen,
       s.wiring?.startsWith("虚拟检查通过"),
-      xp(),
+      independentPassCount(),
       s.hyp,
       s.drill === 2,
       s.oral,

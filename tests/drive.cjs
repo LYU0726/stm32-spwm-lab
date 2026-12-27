@@ -108,6 +108,23 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async assisted() {
+    await click("独立挑战");
+    await click("查看提示");
+    await click("关闭 ×");
+    await fill("高电平时间 (μs)", 50);
+    await fill("我的解释", "100 微秒乘一半");
+    await click("提交挑战");
+    await click("提交挑战");
+    await see("已保存");
+    await p.reload();
+    await see("独立计算通过 0 组");
+    await click("学习地图");
+    await see("待取得独立计算证据");
+    await click("波形实验室");
+    await click("换题");
+    await see("12500 Hz");
+  },
   async resume() {
     await fill("开关预测", "闭合后会亮");
     await click("切换开关");
