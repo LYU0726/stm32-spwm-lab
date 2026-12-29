@@ -41,7 +41,7 @@ async function start() {
   ctx = await contextFor(url);
   p = await ctx.newPage();
   await p.goto(url);
-  await p.getByRole("heading", { name: "波形实验室", exact: true }).waitFor();
+  await p.getByRole("main").getByRole("heading", { level: 1 }).waitFor();
 }
 const field = (name) => p.getByLabel(name, { exact: true }),
   button = (name) => p.getByRole("button", { name, exact: true }),
@@ -108,6 +108,609 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async guideBackup() {
+    await click("零基础自学");
+    await click("合上开关");
+    await click("我来解释");
+    await click("有电池就行");
+    await fill("用自己的话讲一遍", "一条完整的路，<回到原点>。");
+    await click("第一天怎么学");
+    await click("试试第一单元");
+    await click("接回断开的线");
+    await p.keyboard.press("Escape");
+    await click("档案与设置");
+    await see("已保存");
+    const [file] = await Promise.all([
+      p.waitForEvent("download"),
+      click("导出备份"),
+    ]);
+    const data = JSON.parse(fs.readFileSync(await file.path()));
+    const old = { ...data.value };
+    delete old.guide;
+    Object.assign(old, { page: 1, codeTab: 1, notes: "之前的记录" });
+    const hash = require("node:crypto")
+      .createHash("sha256")
+      .update(JSON.stringify(old))
+      .digest("hex");
+    await field("导入备份").setInputFiles({
+      name: "previous.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify({ format: 1, value: old, hash })),
+    });
+    await click("确认恢复");
+    await see("已保存");
+    await p.reload();
+    await see("验证函数");
+    await click("档案与设置");
+    assert.equal(await field("学习笔记").inputValue(), "之前的记录");
+    await field("导入备份").setInputFiles(await file.path());
+    await click("确认恢复");
+    await see("已保存");
+    await p.reload();
+    await click("零基础自学");
+    await see("灯亮了");
+    await see("再想一想");
+    assert.equal(
+      await field("用自己的话讲一遍").inputValue(),
+      "一条完整的路，<回到原点>。",
+    );
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /第 1 单元练习/ })
+      .click();
+    await see("第 2 步");
+    await fill("我的答案（伏）", "-3.3");
+    await p.keyboard.press("Enter");
+    await see("首次完成");
+  },
+  async deeper() {
+    await click("零基础自学");
+    const visit = async (name) => {
+      await click("自学目录");
+      await p.getByRole("dialog").getByRole("button", { name }).click();
+    };
+    await visit(/电脑怎么知道/);
+    await click("跟着程序走一遍");
+    await click("走下一步");
+    await see("读到第 0 个格子");
+    await click("走下一步");
+    await click("走下一步");
+    await click("走下一步");
+    await see("跳出循环");
+    await see("合计 6");
+    await click("用工坊检查结果");
+    await click("编译运行");
+    await see("返回值 6");
+    await click("零基础自学");
+    await visit(/开关只能/);
+    await click("比较两端的指令");
+    await click("正半圈");
+    await see("两端相差 +1");
+    await click("负半圈");
+    await see("两端相差 −1");
+    await click("两边都高");
+    await see("两端相差 0");
+    await shot("bridge-difference");
+    await visit(/怎样保持错开/);
+    await click("用两相算线电压");
+    await click("看 60°");
+    await see("相差 0.693");
+    await click("看 150°");
+    await see("相差 0");
+    await visit(/短脉冲去哪/);
+    await click("看看死区怎样写进芯片");
+    await click("算 2 微秒");
+    await see("0x88");
+    await click("算 5 微秒");
+    await see("0xCD");
+    await see("360 拍");
+    await see("临界 · 剩 0 微秒");
+    await shot("encode");
+    await click("工程课程");
+    await click("12 死区");
+    await see("没有开发板");
+    await click("先试小任务");
+    await see("给了开关指令");
+    await click("返回原处");
+    await see("工程 12");
+  },
+  async predict() {
+    await click("零基础自学");
+    await see("先猜一猜");
+    await click("灯还会亮");
+    assert.equal(
+      await p.getByText("猜想和现象不同", { exact: false }).count(),
+      0,
+    );
+    await click("按这个条件试");
+    await see("猜想和现象不同");
+    await see("开关还合着");
+    await see("闭合回路");
+    await click("接回回程线");
+    await see("灯亮了");
+    await see("上次验证");
+    await click("重看刚才的条件");
+    await see("开关还合着");
+    await click("我来解释");
+    await fill("用自己的话讲一遍", "灯泡要有一条完整的路。");
+    await field("用自己的话讲一遍").focus();
+    await p.keyboard.press("Alt+w");
+    await fill("查术语", "GND");
+    await click("跟着图学 · 找准电压的起点");
+    await click("回到刚才的课");
+    assert.equal(
+      await p.evaluate(() => document.activeElement.getAttribute("aria-label")),
+      "用自己的话讲一遍",
+    );
+    assert.equal(
+      await field("用自己的话讲一遍").inputValue(),
+      "灯泡要有一条完整的路。",
+    );
+    await click("下一课");
+    await click("变小");
+    await click("按这个条件试");
+    await see("和你想的一样");
+    await see("电流 5 mA");
+    await click("恢复初始条件");
+    await see("电流 10 mA");
+    await see("已保存");
+    await p.reload();
+    await see("先猜一猜");
+    await shot("predict");
+  },
+  async draftSafety() {
+    await click("研究档案");
+    await fill("研究问题", "保持同一个脉冲位置");
+    await fill("实验预测", "控制这三个参数");
+    const prev = await field("调制比 m").inputValue();
+    await click("零基础自学");
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /短脉冲去哪/ })
+      .click();
+    await click("8 千次");
+    await click("带到三相仿真");
+    await click("保留研究设置");
+    await click("研究档案");
+    assert.equal(await field("调制比 m").inputValue(), prev);
+    assert.equal(await field("实验预测").inputValue(), "控制这三个参数");
+    assert.equal(await field("研究问题").inputValue(), "保持同一个脉冲位置");
+    await click("编程工坊");
+    await click("指针与缓冲");
+    await p.getByRole("button", { name: /先试一试/ }).click();
+    await see("为什么还要先存再传");
+    await click("返回原处");
+    await click("档案与设置");
+    assert.equal(await p.getByRole("button", { name: /先试一试/ }).count(), 0);
+  },
+  async transfer() {
+    await click("零基础自学");
+    await click("第一天怎么学");
+    await see("不用开发板");
+    await see("100～120 分钟");
+    await click("试试第一单元");
+    await see("门铃");
+    await click("换一节电池");
+    await see("电源两端");
+    await click("回课里看 · 点亮一盏灯");
+    await see("有了电池");
+    await click("继续刚才的练习");
+    await click("接回断开的线");
+    await see("第 2 步");
+    await fill("我的答案（伏）", "3.3");
+    await click("检查这一步");
+    await see("红笔");
+    await fill("我的答案（伏）", "−3.3");
+    await click("检查这一步");
+    await see("练习后完成");
+    await see("接线改变");
+    await click("回到目录");
+    await see("建议再练");
+    await p.keyboard.press("Escape");
+    await see("已保存");
+    await p.reload();
+    await click("自学目录");
+    await see("单元练习 1 / 6");
+    const run = async (n) =>
+      p
+        .getByRole("dialog")
+        .getByRole("button", { name: new RegExp("第 " + n + " 单元练习") })
+        .click();
+    const answer = async (unit, num) => {
+      await fill("我的答案（" + unit + "）", num);
+      await click("检查这一步");
+    };
+    await run(2);
+    await answer("微秒", " ");
+    await see("请填一个数");
+    await answer("微秒", "100");
+    await see("每秒 4000");
+    await click("这一步的提示");
+    await see("1 000 000");
+    await answer("微秒", "250");
+    await answer("微秒", "100");
+    await see("练习后完成");
+    await click("换组条件再练");
+    await see("每秒 2500");
+    await answer("微秒", "400");
+    await answer("微秒", "120");
+    await see("首次完成");
+    await shot("unit-timing");
+    await click("回到目录");
+    await run(3);
+    await answer("步", "1200");
+    await answer("格", "150");
+    await see("首次完成");
+    await click("回到目录");
+    await run(4);
+    await answer("格", "120");
+    await answer("格", "300");
+    await see("首次完成");
+    await click("回到目录");
+    await run(5);
+    await answer("微秒", "0");
+    await click("先查记录，再用同一位置复测");
+    await see("首次完成");
+    await click("回到目录");
+    await run(6);
+    await click("只改载波频率");
+    await click("只能说明模型中的趋势");
+    await see("首次完成");
+    await click("回到目录");
+    await see("单元练习 6 / 6");
+    await shot("unit-index");
+    await p.keyboard.press("Escape");
+    await see("已保存");
+    const s = (await (await fetch(url + "/state")).json()).value;
+    assert.equal(s.records.length, 0);
+    assert.equal(s.attempts.length, 0);
+    assert.equal(s.answers.length, 0);
+  },
+  async wordHelp() {
+    await click("计数追踪");
+    await fill("下一 CCR", "2000");
+    await click("查词");
+    await fill("查术语", "CCR");
+    await see("比较值");
+    await click("跟着图学 · 决定何时翻转");
+    await field("横线高度").fill("3");
+    await see("占空比 75%");
+    await click("返回原处");
+    assert.equal(await field("下一 CCR").inputValue(), "2000");
+    await click("零基础自学");
+    await click("查词");
+    await fill("查术语", "gnd");
+    await see("参考点");
+    await click("跟着图学 · 找准电压的起点");
+    await see("两支表笔");
+    await click("回到刚才的课");
+    assert.equal(await field("横线高度").inputValue(), "3");
+    await click("返回原处");
+    await click("查词");
+    await fill("查术语", "(这不是词)");
+    await see("没有找到");
+    await p.keyboard.press("Escape");
+    assert.equal(await field("下一 CCR").inputValue(), "2000");
+  },
+  async readOnPhone() {
+    await ctx.close();
+    ctx = await contextFor(url, {
+      viewport: { width: 360, height: 800 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    p = await ctx.newPage();
+    await p.goto(url);
+    await button("第一天怎么学").tap();
+    await shot("two-hours");
+    await button("试试第一单元").tap();
+    await button("接回断开的线").tap();
+    await shot("phone-drill");
+    await button("关闭 ×").tap();
+    const titles = new Set();
+    const expected = [
+      1, 0, 1, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0,
+      1, 0, 1,
+    ];
+    for (const [i, choice] of expected.entries()) {
+      const title = await p.getByRole("heading", { level: 1 }).innerText();
+      titles.add(title);
+      await p
+        .getByRole("heading", { name: "先猜一猜", exact: true })
+        .locator("..")
+        .getByRole("button")
+        .nth(choice)
+        .tap();
+      await button("按这个条件试").tap();
+      await see("和你想的一样");
+      await p.getByRole("button", { name: /再深一步/ }).tap();
+      const more = p.getByRole("button", {
+        name: /跟着程序走一遍|比较两端的指令|用两相算线电压|看看死区怎样写进芯片/,
+      });
+      if (await more.count()) await more.tap();
+      await button("我来解释").tap();
+      await field("用自己的话讲一遍").fill("为什么会有这样的结果？");
+      await button("对照一种讲法").tap();
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        title,
+      );
+      if ([0, 10, 18, 20].includes(i)) await shot("phone-open-" + (i + 1));
+      if (i !== expected.length - 1) await button("下一课").tap();
+    }
+    assert.equal(titles.size, 28);
+    await see("已保存");
+    await p.reload();
+    await see("用自己的话讲一遍");
+    await button("自学目录").tap();
+    await see("动手 28 课");
+    await see("答对 0 课");
+    log("28 experiments, explanations and notes persisted");
+  },
+  async guideLayout() {
+    await ctx.close();
+    ctx = await contextFor(url, {
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    p = await ctx.newPage();
+    await p.goto(url);
+    await see("为什么灯还没亮");
+    await shot("guide-phone");
+    await button("合上开关").tap();
+    await see("灯亮了");
+    await button("自学目录").tap();
+    await shot("guide-index");
+    const index = p
+      .getByRole("dialog")
+      .getByRole("button")
+      .filter({ hasText: /^\d\d/ });
+    const count = await index.count();
+    assert(count >= 28);
+    await button("关闭 ×").tap();
+    const issues = [];
+    for (let i = 0; i < count; i++) {
+      const title = await p.getByRole("heading", { level: 1 }).innerText();
+      for (const width of [390, 820, 1440]) {
+        await p.setViewportSize({ width, height: 870 });
+        const flaws = await p.evaluate(() => {
+          const errors = [];
+          if (document.documentElement.scrollWidth > innerWidth)
+            errors.push("overflow");
+          const graphic = document.querySelector("main svg[role=img]");
+          if (!graphic) return ["missing diagram"];
+          const b = graphic.getBoundingClientRect(),
+            r = [];
+          for (const text of graphic.querySelectorAll("text")) {
+            const { top, right, left, bottom, height } =
+              text.getBoundingClientRect();
+            if (
+              top < b.top - 1 ||
+              bottom > b.bottom + 1 ||
+              left < b.left - 1 ||
+              right > b.right + 1 ||
+              height < 11
+            )
+              errors.push("cropped or small " + text.textContent);
+            for (const q of r)
+              if (
+                Math.min(right, q.right) - Math.max(left, q.left) > 2 &&
+                Math.min(bottom, q.bottom) - Math.max(top, q.top) > 2
+              )
+                errors.push(
+                  "overlap " + text.textContent + " & " + q.textContent,
+                );
+            r.push(text);
+          }
+          return errors;
+        });
+        if (flaws.length) issues.push([width, title, ...flaws]);
+        if (
+          width === 390 &&
+          /开关只能|每轮的时间|小芯片每次|短脉冲|频谱/.test(title)
+        )
+          await shot("lesson-" + (i + 1));
+      }
+      if (i === 0 || title.includes("漏记")) {
+        await click("切换明暗");
+        await shot("theme-" + i);
+      }
+      await p.setViewportSize({ width: 390, height: 844 });
+      if (i < count - 1) await button("下一课").tap();
+    }
+    log("diagram checks", count * 3, JSON.stringify(issues));
+    assert.deepEqual(issues, []);
+  },
+  async evidenceLesson() {
+    await click("研究档案");
+    await click("条件矩阵");
+    await p.getByRole("button", { name: /先试一试/ }).click();
+    await see("一次只改");
+    await click("同时改两项");
+    await see("无法单独归因");
+    await click("我来解释");
+    await click("给我一个提示");
+    await click("只改死区");
+    await see("练习后答对");
+    await click("自学目录");
+    await p.getByRole("dialog").getByRole("button", { name: /漏记/ }).click();
+    await click("漏掉记录");
+    await see("证据不足");
+    await click("查看另一路观察");
+    await see("实际有脉冲");
+    await click("指令太短");
+    await see("没有形成脉冲");
+    await shot("missing");
+    await click("自学目录");
+    await p.getByRole("dialog").getByRole("button", { name: /频谱/ }).click();
+    await field("额外波的幅度").fill("0.6");
+    await see("150 赫兹占 0.6");
+    await click("缺一个点");
+    await see("暂不计算");
+    await click("补回采样点");
+    await see("150 赫兹占 0.6");
+    await click("自学目录");
+    await p.getByRole("dialog").getByRole("button", { name: /答辩/ }).click();
+    await click("只有仿真");
+    await see("只能报告模型");
+    await click("去做答辩训练");
+    await field("我的回答").waitFor();
+    await see("已保存");
+    const data = (await (await fetch(url + "/state")).json()).value;
+    assert.equal(data.attempts.length, 0);
+    assert.equal(data.records.length, 0);
+  },
+  async whyPulses() {
+    await click("学习地图");
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /圆上的点/ })
+      .click();
+    await field("转过的角度").fill("90");
+    await see("高度 1");
+    await click("下一课");
+    await field("转过的角度").fill("90");
+    await see("90%");
+    await field("转过的角度").fill("270");
+    await see("10%");
+    await click("下一课");
+    await see("200 次");
+    await click("8 千次");
+    await see("每次走 15 格");
+    await click("下一课");
+    await see("0、1600、800");
+    await shot("phase");
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /脉冲去哪/ })
+      .click();
+    await click("5 微秒");
+    await see("临界");
+    await click("12 千次");
+    await see("4.167 微秒");
+    await see("存在风险");
+    await click("8 千次");
+    await see("剩 1.25 微秒");
+    await click("带到三相仿真");
+    assert.equal(await field("载波 (kHz)").inputValue(), "8");
+    assert.equal(await field("调制比 m").inputValue(), "0.9");
+    assert.equal(await field("死区 (μs)").inputValue(), "5");
+    await click("研究档案");
+    await click("实验记录");
+    assert.equal(
+      (await (await fetch(url + "/state")).json()).value.records.length,
+      0,
+    );
+  },
+  async guideCode() {
+    await click("编程工坊");
+    await p.getByRole("button", { name: /先试一试/ }).click();
+    await click("8000");
+    await field("读到第几行").fill("3");
+    await see("交回整数 125");
+    await click("去工坊运行这段代码");
+    await click("编译运行");
+    await see("返回值 125");
+    await fill("C 源码", "int run(void){return 42;}");
+    await p.getByRole("button", { name: /先试一试/ }).click();
+    await click("去工坊运行这段代码");
+    await click("保留我的代码");
+    assert.equal(
+      await field("C 源码").inputValue(),
+      "int run(void){return 42;}",
+    );
+    await click("工程课程");
+    await click("09 单路 SPWM");
+    await fill("我的操作、预测和结果", "表项到了尾端");
+    await p.getByRole("button", { name: /先试一试/ }).click();
+    await see("每次走 12 格");
+    await click("返回原处");
+    assert.equal(
+      await field("我的操作、预测和结果").inputValue(),
+      "表项到了尾端",
+    );
+  },
+  async fromSeconds() {
+    await click("零基础自学");
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /一轮里，灯亮了多久/ })
+      .click();
+    await field("亮几格").fill("6");
+    await see("6 ÷ 8 = 75%");
+    await click("下一课");
+    await field("每秒重复次数").fill("4");
+    await see("250 毫秒");
+    await click("下一课");
+    await field("每轮高电平占比").fill("75");
+    await see("75 微秒");
+    await click("8 千次");
+    await see("93.75 微秒");
+    await see("31.25 微秒");
+    await shot("ratio");
+    await click("带入波形实验室");
+    assert.equal(await field("频率 (Hz)").inputValue(), "8000");
+    assert.equal(await field("占空比 (%)").inputValue(), "75");
+    await see("93.75 μs");
+    await click("计数追踪");
+    await fill("下一 CCR", "2700");
+    await p.getByRole("button", { name: /先试一试/ }).click();
+    await see("为什么要乘 2");
+    await click("返回原处");
+    assert.equal(await field("下一 CCR").inputValue(), "2700");
+    await click("学习地图");
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /每轮的时间/ })
+      .click();
+    await see("93.75 微秒");
+  },
+  async firstSteps() {
+    await see("为什么灯还没亮");
+    assert.equal(await field("频率 (Hz)").count(), 0);
+    await shot("first-sight");
+    const lever = button("合上开关");
+    await lever.focus();
+    await p.keyboard.press("Enter");
+    await see("灯亮了");
+    await click("拆掉回程线");
+    await see("开关还合着");
+    await click("接回回程线");
+    await see("灯亮了");
+    await click("我来解释");
+    await click("有电池就行");
+    await see("拿掉回程线");
+    await click("要有一条能走回来的路");
+    await see("练习后答对");
+    await fill("用自己的话讲一遍", "路断了，电池还在也没法绕一圈。");
+    await see("已保存");
+    await p.reload();
+    await see("练习后答对");
+    assert.equal(
+      await field("用自己的话讲一遍").inputValue(),
+      "路断了，电池还在也没法绕一圈。",
+    );
+    await click("下一课");
+    await see("电压和电流");
+    await click("直接进实验室");
+    await field("开关预测").waitFor();
+    await click("零基础自学");
+    await see("电压和电流");
+    await click("返回原处");
+    await field("开关预测").waitFor();
+    await see("已保存");
+    await p.reload();
+    await field("开关预测").waitFor();
+  },
   async navigation() {
     await click("故障复盘");
     await click("学习地图");
@@ -206,6 +809,10 @@ const journeys = {
       { route: "不存在" },
       { conflicts: null },
       { boardTab: 10 },
+      { guide: { ...data.value.guide, lesson: "invalid" } },
+      {
+        guide: { ...data.value.guide, work: { units: { settings: { f: 0 } } } },
+      },
     ]) {
       const value = { ...data.value, ...invalid },
         hash = require("node:crypto")
@@ -1037,6 +1644,15 @@ async function main() {
         log("BEGIN", name);
         await start();
         if (name === selected[0]) await shot("start");
+        if (
+          !["firstSteps", "readOnPhone", "guideLayout", "doctor"].includes(name)
+        ) {
+          await click("直接进实验室");
+          await p
+            .getByRole("heading", { name: "波形实验室", exact: true })
+            .waitFor();
+          await see("已保存");
+        }
         if (name !== "doctor") await journeys[name]();
         await ctx.close();
         assert.deepEqual(errors, []);

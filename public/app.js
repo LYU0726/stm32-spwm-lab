@@ -16,6 +16,7 @@ import {
   planRetest,
 } from "./evidence.mjs";
 import { archiveSession, makeBackup } from "./archive.mjs";
+import { guideUI, newGuide, validGuide, firstProgram } from "./guide.mjs";
 const $ = (q) => document.querySelector(q),
   esc = (x) =>
     String(x ?? "")
@@ -52,11 +53,15 @@ let { id, value } = await api("state"),
     arr: 3600,
     psc: 0,
     ccr: 1800,
-    code: "int run(void){\n  int hz = 10000;\n  return 1000000 / hz;\n}",
+    code: firstProgram(10000),
     page: 0,
     on: false,
     guess: "",
     ...value,
+    guide:
+      validGuide(value.guide) && value.guide !== undefined
+        ? value.guide
+        : newGuide(!id),
   },
   queue = Promise.resolve(),
   pending = 0;
@@ -119,10 +124,35 @@ const actions = {
   },
   go(i) {
     $("aside").classList.remove("open");
+    if (s.guide) s.guide.open = false;
     s.page = +i;
     scrollTo(0, 0);
   },
 };
+const guide = guideUI({
+  btn,
+  ico,
+  esc,
+  modal: (h) => modal(h),
+  state: () => s,
+  draw,
+  save,
+  open: actions.open,
+  paired,
+});
+actions.learn = guide.perform;
+document.addEventListener("keydown", (e) => {
+  if (e.altKey && e.key.toLowerCase() === "w" && !$("dialog").open) {
+    e.preventDefault();
+    actions.learn("words");
+  }
+  if (e.key === "Enter" && !e.isComposing && e.target.id === "g-answer") {
+    e.preventDefault();
+    document
+      .querySelector('[data-a="learn:solve:' + e.target.dataset.step + '"]')
+      .click();
+  }
+});
 function lamp() {
   return `<h2>开关与电平</h2>${input("guess", "开关预测", 'placeholder="闭合开关，会发生什么？"')}${btn("toggle", "切换开关")}<p>${s.on ? "高电平 · 3.3 V" : "低电平 · 0 V"}</p>`;
 }
@@ -146,6 +176,7 @@ function draw() {
   );
   $("aside").innerHTML =
     `<div class="brand"><svg viewBox="0 0 42 42" width="38"><rect width="42" height="42" rx="11" fill="#ef562e"/><path d="M6 24h7V12h9v18h8V18h6" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round"/></svg>光轨 <small>LAB</small></div><div class="group">学习工作台</div>` +
+    guide.pathButton() +
     pages
       .map(
         ({ title: t, icon: i, page: n }) =>
@@ -153,14 +184,21 @@ function draw() {
             ? '<div class="group">研究空间</div>'
             : n === 8
               ? '<div class="group">个人中心</div>'
-              : "") + btn("go:" + n, ico(i) + t, s.page === n ? "active" : ""),
+              : "") +
+          btn(
+            "go:" + n,
+            ico(i) + t,
+            !s.guide.open && s.page === n ? "active" : "",
+          ),
       )
       .join("");
   $("header").innerHTML =
-    `<div class="row">${btn("menu", ico("menu"), "mobile", 'aria-label="菜单"')}<b>STM32</b> <span class="muted">/</span> 三相 SPWM <span class="tag">${paired ? "配对复习 · 仅回传笔记" : "本地学习"}</span></div><div class="row">${ico("cloud-check")}<span id="save">${pending ? "保存中" : esc(s.error) || "已保存"}</span> ${btn("theme", ico("sun-moon"), "plain", 'aria-label="切换明暗"')}${btn("focus", ico(s.focus ? "minimize" : "maximize"), "plain", 'aria-label="专注模式"')}</div>`;
-  $("main").innerHTML =
-    `<div class="title"><div><div class="eyebrow">${["01　/　PWM FOUNDATION", "02　/　C WORKSHOP"][s.page] || "STM32　/　LAB 0" + (s.page + 1)}</div><h1>${pageById[s.page].title}</h1></div>${s.page === 0 ? tabs("level", ["入门", "专业", "答辩"]) : ""}</div>` +
-    render[pageById[s.page].key]();
+    `<div class="row">${btn("menu", ico("menu"), "mobile", 'aria-label="菜单"')}${s.guide.open ? "零基础自学" : '<b>STM32</b> <span class="muted">/</span> 三相 SPWM'} <span class="tag">${paired ? "配对复习 · 仅回传笔记" : "本地学习"}</span></div><div class="row">${ico("cloud-check")}<span id="save">${pending ? "保存中" : esc(s.error) || "已保存"}</span> ${btn("theme", ico("sun-moon"), "plain", 'aria-label="切换明暗"')}${btn("focus", ico(s.focus ? "minimize" : "maximize"), "plain", 'aria-label="专注模式"')}</div>`;
+  $("main").innerHTML = s.guide.open
+    ? guide.page()
+    : `<div class="title"><div><div class="eyebrow">${["01　/　PWM FOUNDATION", "02　/　C WORKSHOP"][s.page] || "STM32　/　LAB 0" + (s.page + 1)}</div><h1>${pageById[s.page].title}</h1></div>${s.page === 0 ? tabs("level", ["入门", "专业", "答辩"]) : ""}</div>` +
+      guide.bridge() +
+      render[pageById[s.page].key]();
   icons();
   mount();
 }
@@ -188,7 +226,7 @@ document.addEventListener("click", async (e) => {
 document.addEventListener("input", (e) => {
   let el = e.target,
     k = el.dataset.k;
-  if (!k) return;
+  if (!k) return guide.input(el);
   s[k] =
     el.type === "checkbox"
       ? el.checked
@@ -273,7 +311,7 @@ Object.assign(actions, {
       play = null;
     } else
       play = setInterval(() => {
-        if (s.page || s.tab !== 1) {
+        if (s.guide?.open || s.page || s.tab !== 1) {
           clearInterval(play);
           play = null;
           return;
@@ -1584,7 +1622,7 @@ function plan() {
   }</p>${btn("defer", "首项延期")}`;
 }
 function study() {
-  return `<div class="split"><div>${panel("探索路线", btn("primer", "零基础起点", "primary") + btn("passBook", "PWM 通关清单") + select("route", "当前目标", Object.keys(routes)) + '<div id="route">' + routeView() + "</div>")}${panel("知识检索", input("search", "搜索工程和原理") + '<div class="row" id="results">' + results() + "</div>")}${panel("独立能力", `<p>Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。</p><p>PWM 计算　${independentPassCount() ? "Lv.3 · 独立通过 " + independentPassCount() + " 组" : "待取得独立计算证据"}。讲解、实板与研究分别复核。</p>${btn("review", "复习错题与变式")}${btn("coverage", "核对课程证据")}`)}</div>${panel("今日计划", input("minutes", "今天可用分钟", "type=number min=0 max=1440") + input("deadline", "目标日期", "type=date") + check("hardware", "已有开发板") + '<div id="plan">' + plan() + "</div>")}</div>`;
+  return `<div class="split"><div>${panel("探索路线", btn("learn:index", "自学目录", "primary") + btn("primer", "零基础起点") + btn("passBook", "PWM 通关清单") + select("route", "当前目标", Object.keys(routes)) + '<div id="route">' + routeView() + "</div>")}${panel("知识检索", input("search", "搜索工程和原理") + '<div class="row" id="results">' + results() + "</div>")}${panel("独立能力", `<p>Lv.0 未开始 → Lv.1 能辨认 → Lv.2 能解释 → Lv.3 能独立计算 → Lv.4 能实操排错 → Lv.5 能设计研究和复验。</p><p>PWM 计算　${independentPassCount() ? "Lv.3 · 独立通过 " + independentPassCount() + " 组" : "待取得独立计算证据"}。讲解、实板与研究分别复核。</p>${btn("review", "复习错题与变式")}${btn("coverage", "核对课程证据")}`)}</div>${panel("今日计划", input("minutes", "今天可用分钟", "type=number min=0 max=1440") + input("deadline", "目标日期", "type=date") + check("hardware", "已有开发板") + '<div id="plan">' + plan() + "</div>")}</div>`;
 }
 function routeView() {
   let path = routes[s.route];
@@ -1725,7 +1763,10 @@ function queueNote(notes) {
 }
 const archive = archiveSession({
   validLocation: (v) =>
-    validLocation(v) && Number.isInteger(v.stage) && !!courses[v.stage],
+    validLocation(v) &&
+    validGuide(v.guide) &&
+    Number.isInteger(v.stage) &&
+    !!courses[v.stage],
   async write(value) {
     await queue;
     if (s.error) throw Error(s.error);
@@ -1958,6 +1999,7 @@ Object.assign(actions, {
       const candidate = await archive.restore(kind);
       $("dialog").close();
       s = candidate;
+      s.guide ??= newGuide();
       imported = null;
       staged = null;
       toast("恢复已作为新版本保存");
