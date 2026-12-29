@@ -1,18 +1,26 @@
 # 光轨 · STM32 三相 SPWM 实验室
 
-**第一次学电路，请先试试点亮一盏灯。** 不用买开发板，也不用先学编程。你会从一根断开的线开始，逐步弄懂电脑怎样安排每次开关的时间，最后用实验回答“为什么有时少了一个脉冲”。
+**第一次学电路，试试让灯亮起来。** 保持开关合着，猜猜拆掉下面那段线会发生什么。你可以直接点图里的零件，再切换到电路图，看看一只灯泡是怎样画成一个符号的。
 
-**[下载 Windows x64 完整版 · 0.5.0（约 89 MiB）](https://github.com/LYU0726/stm32-spwm-lab/releases/download/v0.5.0/LightTrace-0.5-Windows.zip)**　·　[发布说明和校验值](https://github.com/LYU0726/stm32-spwm-lab/releases/tag/v0.5.0)
+**[下载 Windows x64 完整版 · 0.6.0](https://github.com/LYU0726/stm32-spwm-lab/releases/download/v0.6.0/LightTrace-0.6-Windows.zip)**　·　[发布说明和校验值](https://github.com/LYU0726/stm32-spwm-lab/releases/tag/v0.6.0)
 
-1. 把 `LightTrace-0.5-Windows.zip` 整个解压，打开 LightTrace 文件夹，双击「启动实验室.cmd」。保留启动窗口。完整版已带运行环境，GitHub 的 Source code 和 Download ZIP 只提供源码。
+1. 把 `LightTrace-0.6-Windows.zip` 整个解压，打开 LightTrace 文件夹，双击「启动实验室.cmd」。保留启动窗口。完整版带有本地运行环境，初学时无需购买硬件或设置 AI。GitHub 的 Source code 和 Download ZIP 只提供源码。
 2. 新档案直接进入「有了电池，为什么灯还没亮？」。已有档案请点左上角「零基础自学」。浏览器没自动打开时，在 Chrome 或 Edge 打开 `http://127.0.0.1:17651`。
 3. 合上开关，沿图找一条能回到电池的路。猜猜拆掉下面的线会怎样，动手检查，再点「我来解释」。右上角显示「已保存」后可以关掉启动窗口。下次会从原来的课继续。
 
 ![首课用电池、灯和两段能断开的导线学习闭合回路](docs/beginner/start.png)
 
-## 从 0.4 或 0.3 升级
+## 试着修复灯塔
 
-先在旧版「档案与设置」中导出完整备份，再关掉旧版网页和启动窗口。把 0.5 解压到新目录，用同一 Windows 账号打开，核对笔记和实验。老档案保留原来的位置。切换程序不会回滚数据。相同电脑请只保留一个编辑窗口。
+点第一课或「发现手册」里的「修复灯塔」。先帮灯塔校准接反的电表，再用八格编一段灯语。六个小挑战各有两组条件，想先玩哪一关都行。卡住时，点「回课里找答案」，做完实验再点「继续修复灯塔」。
+
+![灯塔的电表接反了，先判断应该怎样移动表笔](docs/beginner/lighthouse.png)
+
+沿着六件器材可以跳到任意单元。28 课共 63 个操作步骤，完成一课的对照观察就会在「发现手册」收录一条发现。点「试着回想」，先把原因说给自己听，再翻开对照。点一条发现，能逐步重看自己用过的设置。猜想验证、慢放与挑战各有用途，灯塔和手册的进度均不计入独立挑战或实物证据。
+
+## 从 0.5、0.4 或 0.3 升级
+
+先在旧版「档案与设置」中导出完整备份，再关掉旧版网页和启动窗口。把 0.6 解压到新目录，用同一 Windows 账号打开，核对笔记和实验。老档案保留原来的位置。已有的课程自测和笔记不会自动换算为新的对照观察。相同电脑请只保留一个编辑窗口。
 
 ## 第一天的两小时
 
@@ -43,7 +51,7 @@
 
 ## 项目资料
 
-[0.5 自学验收](docs/beginner/README.md) · [设计规格](docs/Spec.md) · [52 项任务](docs/Review.md) · [依赖关系](docs/Dependencies.md) · [第三阶段记录](docs/Phase3.md) · [代码审查](docs/Review4.md) · [第四阶段记录](docs/Phase4.md) · [原验收对照表](docs/Coverage4.md)
+[0.6 自学验收](docs/beginner/README.md) · [设计规格](docs/Spec.md) · [52 项任务](docs/Review.md) · [依赖关系](docs/Dependencies.md) · [第三阶段记录](docs/Phase3.md) · [代码审查](docs/Review4.md) · [第四阶段记录](docs/Phase4.md) · [原验收对照表](docs/Coverage4.md)
 
 ## 研究操作
 

@@ -65,25 +65,40 @@ module.exports = async (code) => {
       "app.wasm",
     ]);
     const worker = new Worker(
-      `const {parentPort,workerData}=require("node:worker_threads"); WebAssembly.instantiate(workerData,{}).then(({instance})=>parentPort.postMessage("返回值 "+instance.exports.run())).catch(e=>parentPort.postMessage("运行异常 "+e.message))`,
+      `const {parentPort,workerData}=require("node:worker_threads");
+        WebAssembly.instantiate(workerData,{}).then(({instance})=>{
+          parentPort.once("message",()=>{
+            try { parentPort.postMessage("返回值 "+instance.exports.run()); }
+            catch(e) { parentPort.postMessage("运行异常 "+e.message); }
+          });
+          parentPort.postMessage("ready");
+        }).catch(e=>parentPort.postMessage("运行异常 "+e.message));`,
       {
         eval: true,
         workerData: fs.readFileSync(path.join(cwd, "app.wasm")),
         resourceLimits: { maxOldGenerationSizeMb: 16 },
       },
     );
-    let text = await new Promise((ok) => {
+    // Start the execution budget only when the worker is ready for run().
+    const text = await new Promise((resolve) => {
+      const finish = (result) => {
+        clearTimeout(timer);
+        resolve(result);
+      };
       let timer = setTimeout(
-        () => ok("运行超时，已停止。请检查循环的退出条件。"),
-        700,
+        () => finish("运行环境启动超时，请稍后重试。"),
+        6000,
       );
-      worker.once("message", (m) => {
+      worker.once("error", () => finish("运行失败"));
+      worker.once("message", (message) => {
+        if (message !== "ready") return finish(message);
         clearTimeout(timer);
-        ok(m);
-      });
-      worker.once("error", () => {
-        clearTimeout(timer);
-        ok("运行失败");
+        timer = setTimeout(
+          () => finish("运行超时，已停止。请检查循环的退出条件。"),
+          700,
+        );
+        worker.once("message", finish);
+        worker.postMessage("start");
       });
     });
     await worker.terminate();

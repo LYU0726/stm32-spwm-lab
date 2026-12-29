@@ -56,15 +56,34 @@ const field = (name) => p.getByLabel(name, { exact: true }),
     log("fill", n, "length=" + String(v).length);
     await field(n).fill(String(v));
   },
-  see = async (t) => {
+  see = async (t, timeout) => {
     await p
       .getByText(t, { exact: false })
       .filter({ visible: true })
       .first()
-      .waitFor();
+      .waitFor({ timeout });
     log("observed", t);
   },
   shot = async (name) => {
+    await p.evaluate(async () => {
+      const sources = new Set();
+      for (const el of document.querySelectorAll(
+        "svg image,.bc-hero,.bc-invite",
+      )) {
+        const file =
+          el.getAttribute("href") ??
+          getComputedStyle(el).backgroundImage.match(/^url\("(.+)"\)$/)?.[1];
+        if (file) sources.add(file);
+      }
+      await Promise.all(
+        [...sources].map(async (src) => {
+          const img = new Image();
+          img.src = src;
+          await img.decode();
+        }),
+      );
+      await document.fonts.ready;
+    });
     await p.screenshot({
       path: proof + "/" + name + ".png",
       fullPage: true,
@@ -108,6 +127,357 @@ async function contextFor(address, options = {}) {
   return context;
 }
 const journeys = {
+  async lessonAccess() {
+    await click("零基础自学");
+    await p.setViewportSize({ width: 320, height: 720 });
+    await button("菜单").focus();
+    await p.keyboard.press("Enter");
+    assert(await button("关闭菜单").isVisible());
+    await p.keyboard.press("Escape");
+    assert(!(await button("关闭菜单").isVisible()));
+    assert(
+      await button("菜单").evaluate((el) => el === document.activeElement),
+    );
+    await click("菜单");
+    await click("关闭菜单");
+    await shot("phone-compact");
+    await click("切换明暗");
+    await click("专注模式");
+    await click("打开灯塔挑战");
+    await click("挑战 5 · 救回短脉冲");
+    await shot("compact-beacon");
+    await p.keyboard.press("Escape");
+    await click("专注模式");
+    await click("切换明暗");
+    await click("第 2 单元 · 把时间画出来");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /读开关的时间图/ })
+      .click();
+    for (const [i, a] of [
+      [3, 5],
+      [6, 2],
+      [4, 8],
+    ]) {
+      await p.getByRole("slider").fill(String(i));
+      await p.getByRole("slider").fill(String(a));
+      await click("下一课");
+    }
+    await click("8 千次");
+    await p.getByRole("slider").fill("75");
+    await click("10 千次");
+    await p.getByRole("slider").fill("74");
+    await click("8 千次");
+    await p.getByRole("slider").fill("75");
+    await see("发现已收录");
+    assert.equal(
+      await p
+        .getByRole("button", { name: /第 2 单元 · 把时间画出来/ })
+        .getAttribute("data-complete"),
+      "true",
+    );
+    await click("发现手册");
+    await see("已收录 4 / 28");
+    await shot("compact-book");
+  },
+  async beaconJump() {
+    await click("零基础自学");
+    await click("发现手册");
+    await click("修复灯塔");
+    await click("挑战 3 · 写入识别码");
+    await click("接通 8");
+    await see("合计 8");
+    await click("关闭 ×");
+    await see("已保存");
+    await p.reload();
+    await click("发现手册");
+    await click("修复灯塔");
+    await see("合计 8");
+    await click("接通 4");
+    await click("接通 1");
+    await click("检查结果");
+    await see("已修复 1 / 6");
+    await click("换个条件");
+    await click("接通 8");
+    await click("接通 2");
+    await click("检查结果");
+    await see("8 + 2 = 10");
+    await click("下一处");
+    await see("校准电压表");
+  },
+  async beacon() {
+    await click("零基础自学");
+    await click("发现手册");
+    await click("修复灯塔");
+    await shot("beacon-start");
+    await click("检查结果");
+    await see("再试");
+    await click("移动红笔");
+    await click("移动黑笔");
+    await click("检查结果");
+    await see("已修复 1 / 6");
+    await click("下一处");
+    await p.setViewportSize({ width: 375, height: 812 });
+    for (const i of [1, 2, 5, 6]) await click("切换第 " + i + " 格");
+    await shot("beacon-beats");
+    await click("检查结果");
+    await see("已修复 2 / 6");
+    await click("下一处");
+    await click("接通 8");
+    await click("接通 4");
+    await click("接通 1");
+    await click("检查结果");
+    await see("已修复 3 / 6");
+    await click("下一处");
+    await click("B 前进 120 度");
+    await click("C 前进 120 度");
+    await click("C 前进 120 度");
+    await click("检查结果");
+    await see("已修复 4 / 6");
+    await click("下一处");
+    await click("来条线索");
+    await click("回课里找答案");
+    await see("短脉冲去哪了");
+    await click("继续修复灯塔");
+    await click("每秒 8000 轮");
+    await click("等 5 微秒");
+    await click("检查结果");
+    await see("已修复 5 / 6");
+    await click("下一处");
+    await click("实验 A");
+    await click("实验 C");
+    await click("检查结果");
+    await see("已修复 6 / 6");
+    await see("灯塔亮了");
+    await shot("beacon-lit-mobile");
+    await click("关闭 ×");
+    await see("已保存");
+    await p.setViewportSize({ width: 1440, height: 920 });
+    await p.reload();
+    await click("发现手册");
+    await click("修复灯塔");
+    await see("已修复 6 / 6");
+    await shot("beacon-lit");
+    await click("换个条件");
+    await see("已修复 6 / 6");
+    await see("已保存");
+    const state = (await (await fetch(url + "/state")).json()).value;
+    assert(state.guide.beacon[0].previous.helped);
+    assert.equal(state.guide.beacon[0].helped, false);
+    assert.equal(state.guide.beacon[0].variant, 1);
+    assert.equal(state.guide.beacon[3].helped, false);
+    assert(state.guide.beacon[4].helped);
+    assert.equal(state.guide.work.dead?.correct, undefined);
+    assert.deepEqual(state.attempts, []);
+    assert.deepEqual(state.records, []);
+  },
+  async allFindings() {
+    await click("零基础自学");
+    await p.setViewportSize({ width: 375, height: 812 });
+    const { lessons } = await import("../public/lessons.mjs");
+    // Independent manual solutions, using only visible controls in the lesson.
+    const choices = [
+      ["合上开关", "拆掉回程线", "接回回程线"],
+      ["660 欧", "断开开关"],
+      ["黑笔接正极", "红笔接负极"],
+      [[3], [5]],
+      [[6], [2]],
+      [[4], [8]],
+      [[75], "8 千次"],
+      ["下载器", "芯片", "引脚"],
+      ["低 · 0 伏", "高 · 3.3 伏"],
+      ["加上 2", "拿走 8", "加上 4", "拿走 1"],
+      ["8000", [2], [3]],
+      [[63], "先乘"],
+      ["每 2 拍记", "每 4 拍记"],
+      [[4], [8]],
+      [[3], [1]],
+      [[90], [180], [270]],
+      [[90], [270], [0, 1]],
+      ["8 千次", [100], "12 千次"],
+      [[120], [240]],
+      [[3], [5]],
+      ["5 微秒", "8 千次", "12 千次"],
+      ["漏掉记录", "查看另一路观察", "指令太短"],
+      ["65536 个数", "10 个数"],
+      ["8 千次", "12 千次"],
+      ["少一条", "参数不符", "发生覆盖"],
+      [[0], [0.6], "缺一个点"],
+      ["同时改两项", "只改等待"],
+      ["一份残缺记录", "假设完成复测"],
+    ];
+    assert.equal(choices.length, lessons.length);
+    for (const [i, steps] of choices.entries()) {
+      assert.equal(await p.locator("#g-heading").innerText(), lessons[i].title);
+      if ([10, 15, 16, 17, 18].includes(i)) {
+        await click(i === 10 ? "逐行演示" : "播放一轮");
+        await click("停止演示");
+        await see("回到你的设置");
+      }
+      for (const v of steps) {
+        if (typeof v === "string")
+          await p
+            .getByRole("group", { name: "实验操作", exact: true })
+            .getByRole("button", { name: v, exact: true })
+            .click();
+        else
+          await p
+            .getByRole("slider")
+            .nth(v[1] ?? 0)
+            .fill(String(v[0]));
+      }
+      await see("发现已收录");
+      await see("已保存");
+      assert.equal(
+        await p.locator(".exp-mission").getByText("发现已收录").count(),
+        1,
+      );
+      assert(
+        await p.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+      if (i === 18) await shot("angles");
+      if (i + 1 < choices.length) await click("下一课");
+    }
+    await p.reload();
+    await click("发现手册");
+    await see("已收录 28 / 28");
+    await shot("completed-book");
+    const state = (await (await fetch(url + "/state")).json()).value;
+    assert.equal(
+      Object.values(state.guide.work).reduce(
+        (t, x) => t + x.findings.length,
+        0,
+      ),
+      63,
+    );
+    assert.equal(
+      Object.values(state.guide.work).filter((x) => x.correct).length,
+      0,
+    );
+    assert.deepEqual(state.records, []);
+    assert.deepEqual(state.attempts, []);
+    assert.deepEqual(state.answers, []);
+  },
+  async handsOn() {
+    await click("零基础自学");
+    await p.setViewportSize({ width: 390, height: 844 });
+    await click("点这里合上");
+    await see("灯亮了");
+    await shot("light-on");
+    await click("拆掉这段");
+    await see("开关还合着");
+    await shot("wire-off");
+    await click("接回这段");
+    await click("下一课");
+    await click("图中电阻");
+    await see("电流 5 mA");
+    await shot("ohms");
+    await click("电路图");
+    await see("660 Ω");
+    await click("实物模型");
+    await click("图中开关");
+    await see("电流 0 mA");
+    await click("下一课");
+    await click("图中黑表笔");
+    await see("3.3 − 3.3 = 0 伏");
+    await click("图中红表笔");
+    await see("0 − 3.3 = -3.3 伏");
+    await p.setViewportSize({ width: 1366, height: 768 });
+    await shot("meter");
+    await click("回看我的操作");
+    await click("重看第 1 步");
+    await see("3.3 − 3.3 = 0 伏");
+    await see("已保存");
+    await p.reload();
+    await see("3.3 − 3.3 = 0 伏");
+    await click("发现手册");
+    await see("已收录 3 / 28");
+    await click("试着回想");
+    await click("翻看发现");
+    await click("回想下一条");
+    await see("回想 2 / 3");
+    await click("关闭 ×");
+    await click("第 2 单元 · 把时间画出来");
+    await click("04 读开关的时间图 去看看");
+    await see("怎样把一盏闪烁的灯画在纸上");
+    await click("播放两轮");
+    await see("播放结束");
+    await see("已保存");
+    const g = (await (await fetch(url + "/state")).json()).value.guide;
+    assert.equal(g.work.wave?.findings?.length ?? 0, 0);
+    await click("下一课");
+    await click("点亮前 6 格");
+    await see("6 ÷ 8 = 75%");
+    await click("点亮前 2 格");
+    await see("发现已收录");
+    await shot("duty");
+  },
+  async discover() {
+    await click("零基础自学");
+    await see("先点亮小灯");
+    const changes = async () => {
+      await see("已保存");
+      return (await (await fetch(url + "/state")).json()).value.guide.work.loop;
+    };
+    await click("直接看原理");
+    await click("灯会熄灭");
+    await click("按这个条件试");
+    assert.equal((await changes()).findings?.length ?? 0, 0);
+    await click("恢复初始条件");
+    await click("图中开关");
+    await see("灯亮了");
+    await see("让灯熄灭");
+    await click("电路图");
+    await see("圆圈里的叉");
+    await click("拆掉回程线");
+    await see("开关还合着");
+    assert.equal((await changes()).findings.length, 2);
+    await p.reload();
+    await see("接回下面的线");
+    await click("实物模型");
+    await button("图中回程线").focus();
+    await p.keyboard.press("Enter");
+    await see("发现已收录");
+    await click("恢复初始条件");
+    await click("合上开关");
+    const result = await changes();
+    assert.deepEqual(result.findings, [
+      { on: 1, wire: 1 },
+      { on: 1, wire: 0 },
+      { on: 1, wire: 1 },
+    ]);
+    assert.equal(result.correct, undefined);
+    await click("发现手册");
+    await see("已收录 1 / 28");
+    await click("试着回想");
+    await see("电池还在");
+    await click("翻看发现");
+    await see("闭合回路");
+    await shot("recall");
+    await click("回到实验");
+    await click("下一课");
+    await see("电压和电流");
+    await click("660 欧");
+    await click("断开开关");
+    await see("发现已收录");
+    await click("发现手册");
+    await see("已收录 2 / 28");
+    await click("关闭 ×");
+    await click("自学目录");
+    await p
+      .getByRole("dialog")
+      .getByRole("button", { name: /每轮的时间/ })
+      .click();
+    await field("每轮高电平占比").fill("75");
+    await see("把速度降到");
+    await click("8 千次");
+    await see("发现已收录");
+    await click("发现手册");
+    await see("已收录 3 / 28");
+    await shot("notebook");
+  },
   async guideBackup() {
     await click("零基础自学");
     await click("合上开关");
@@ -181,7 +551,7 @@ const journeys = {
     await see("合计 6");
     await click("用工坊检查结果");
     await click("编译运行");
-    await see("返回值 6");
+    await see("返回值 6", 26000);
     await click("零基础自学");
     await visit(/开关只能/);
     await click("比较两端的指令");
@@ -617,7 +987,7 @@ const journeys = {
     await see("交回整数 125");
     await click("去工坊运行这段代码");
     await click("编译运行");
-    await see("返回值 125");
+    await see("返回值 125", 26000);
     await fill("C 源码", "int run(void){return 42;}");
     await p.getByRole("button", { name: /先试一试/ }).click();
     await click("去工坊运行这段代码");
@@ -1044,16 +1414,16 @@ const journeys = {
   async code() {
     await click("编程工坊");
     await click("编译运行");
-    await see("返回值 100");
+    await see("返回值 100", 26000);
     await fill("C 源码", "int run(void){return 240 / 3;}");
     await click("编译运行");
-    await see("返回值 80");
+    await see("返回值 80", 26000);
     await fill("C 源码", "int run(void){return ;+;}");
     await click("编译运行");
-    await see("lesson.c:1");
+    await see("lesson.c:1", 26000);
     await fill("C 源码", "int run(void){while(1){} return 0;}");
     await click("编译运行");
-    await see("运行超时");
+    await see("运行超时", 26000);
     await shot("code");
   },
   async board() {
@@ -1431,6 +1801,16 @@ const journeys = {
     assert.equal(await button("合入笔记").count(), 1);
     await click("合入笔记");
     assert.equal(await field("学习笔记").inputValue(), "电脑笔记\n平板笔记");
+    await peer.getByRole("button", { name: "菜单", exact: true }).click();
+    await peer.getByRole("button", { name: "零基础自学", exact: true }).click();
+    await peer.getByRole("button", { name: "图中开关", exact: true }).click();
+    await peer.getByText("灯亮了", { exact: true }).first().waitFor();
+    await peer.evaluate(async () => {
+      const img = new Image();
+      img.src = document.querySelector(".exp-scene image").getAttribute("href");
+      await img.decode();
+      await Promise.all(Array.from(document.images, (pic) => pic.decode()));
+    });
     await click("撤销配对");
     await peerContext.close();
     await see("已保存");
@@ -1456,7 +1836,7 @@ const journeys = {
     await click("比较值实训");
     await click("参考实现");
     await click("验证函数");
-    await see("4 / 4");
+    await see("4 / 4", 4 * 26000);
     await shot("function");
     await click("波形实验室");
     await click("故障复盘");

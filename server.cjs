@@ -134,7 +134,11 @@ async function serve(r, res) {
         }
         if (!url.startsWith("/firmware/") || r.method !== "GET")
           return out({}, 403);
-      } else if (!/^\/(?:[A-Za-z0-9._-]+\.(?:html|css|m?js|jpg))?$/.test(url))
+      } else if (
+        !/^\/(?:[A-Za-z0-9._-]+\.(?:html|css|m?js|jpg)|assets\/images\/[a-z0-9-]+\.(?:jpg|png))?$/.test(
+          url,
+        )
+      )
         return out({}, 403);
     }
     if (url === "/inbox") return out([...inbox.values()]);
@@ -222,7 +226,10 @@ async function serve(r, res) {
       );
     // get
     if (url === "/") url = "/index.html";
-    if (!/^\/[a-zA-Z0-9._-]+$/.test(url) || !types[url.split(".").pop()])
+    if (
+      !/^\/(?:assets\/images\/)?[a-zA-Z0-9._-]+$/.test(url) ||
+      !types[url.split(".").pop()]
+    )
       return out({}, 404);
     const contents = fs.readFileSync(path.join(__dirname, "public", url));
     res.writeHead(200, {

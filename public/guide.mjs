@@ -18,6 +18,19 @@ import {
   grade,
 } from "./practice.mjs";
 import { searchWords } from "./words.mjs";
+import { fieldbook } from "./fieldbook.mjs";
+import {
+  game,
+  missions,
+  freshMission,
+  move,
+  nextRepair,
+  repaired,
+  validBeacon,
+} from "./beacon.mjs";
+import { instrument, physical } from "./instruments.mjs";
+import { motionControls, tapping, preview } from "./movement.mjs";
+import { validFindings, observe, collected } from "./discoveries.mjs";
 
 export const firstProgram = (f) =>
   "int run(void){\n  int hz = " + f + ";\n  return 1000000 / hz;\n}";
@@ -49,7 +62,8 @@ export function validGuide(g) {
     typeof g.open !== "boolean" ||
     !byID.has(g.lesson) ||
     !dict(g.work) ||
-    !validDrills(g)
+    !validDrills(g) ||
+    !validBeacon(g)
   )
     return false;
   if (
@@ -63,7 +77,7 @@ export function validGuide(g) {
     return false;
   for (const [id, r] of Object.entries(g.work)) {
     const l = byID.get(id);
-    if (!l || !dict(r)) return false;
+    if (!l || !dict(r) || !validFindings(l, r)) return false;
     if (r.settings !== undefined) {
       if (!dict(r.settings)) return false;
       for (const [k, v] of Object.entries(r.settings)) {
@@ -127,6 +141,7 @@ export function guideUI({
   ico,
   esc,
   modal,
+  icons,
   state,
   draw,
   save,
@@ -136,6 +151,13 @@ export function guideUI({
   const get = () => (state().guide ??= newGuide());
   const action = (name, label, css = "", attrs = "") =>
     btn("learn:" + name, label, css, attrs);
+  const book = fieldbook(action, ico);
+  let model = true;
+  let stopPreview;
+  function stopMotion() {
+    stopPreview?.();
+    stopPreview = undefined;
+  }
   const jump = (target, label, css = "", attrs = "") =>
     action("jump:" + target, label, css, attrs);
   const summary = (g) => {
@@ -388,40 +410,65 @@ export function guideUI({
       ${choice === undefined ? "" : action("verify", "按这个条件试", "primary")}
      </div>`;
   }
+  function figure(l, v, r) {
+    return physical(l.id)
+      ? instrument(l.id, v, r, model, action, ico)
+      : display(l.id, v);
+  }
+  function tools() {
+    const g = get(),
+      l = current(g);
+    return `<div class="g-tools">${action("index", ico("list-tree") + "自学目录", "plain")}
+      ${action("words", ico("book-a") + "查词", "plain")}
+      ${l.chapter === 0 ? action("plan", ico("calendar-days") + "第一天怎么学", "plain") : ""}
+      ${action("goal", ico("flag") + "毕设要做什么", "plain")}</div>`;
+  }
   function page() {
     let g = get(),
       l = current(g),
       r = record(g),
       v = values(g),
+      show = state().show,
       next = lessons[l.i + 1],
       prev = lessons[l.i - 1];
     return `<div class="guide">
-    <div class="g-tools">${action("index", ico("list-tree") + "自学目录", "plain")}${action("words", ico("book-a") + "查词", "plain")}${l.chapter === 0 ? action("plan", "第一天怎么学", "plain") : ""}${action("goal", ico("flag") + "毕设要做什么", "plain")}${g.visited?.length ? action("previous", "回到刚才的课", "plain") : ""}<div class="g-spacer"></div>${g.scroll !== undefined ? action("return", ico("undo-2") + "返回原处", "plain") : ""}${action("lab", "直接进实验室" + ico("arrow-up-right"), "plain")}</div>
-    ${g.revisit !== undefined ? action("unit:" + g.revisit, "继续刚才的练习", "primary") : ""}<div class="g-chapter"><span>${chapters[l.chapter]}</span> 第 ${digits(l.i)} / ${lessons.length} 课</div>
-    <h1 id="g-heading" tabindex="-1">${l.title}</h1><p class="g-lead">${l.lead}</p>
+    ${book.route(l, g, show)}
+    ${!show && g.repair !== undefined ? action("beacon:resume", "继续修复灯塔" + ico("arrow-right"), "exp-back plain") : ""}
+    ${g.visited?.length ? action("previous", ico("undo-2") + "回到刚才的课", "plain exp-back") : ""}
+    ${g.scroll !== undefined ? action("return", ico("undo-2") + "返回原处", "plain exp-back") : ""}
+    ${g.revisit !== undefined ? action("unit:" + g.revisit, "继续刚才的练习", "primary") : ""}
+    ${book.title(l, g, show)}
     <div class="g-grid">
-    <div class="g-bench">
-      <div class="g-figure" id="g-demo">${display(l.id, v)}</div>
-      <div class="g-controls">${controls(l, v)}${action("reset", "恢复初始条件", "link g-reset", r.tried || r.pred !== undefined ? "" : "hidden")}</div>
+      <div class="exp-mission${collected(g, l) ? " recorded" : ""}" role="region" aria-label="当前实验目标" aria-live="polite" aria-atomic="true">${book.task(l, g, show, model)}</div>
+      <div class="g-bench">
+        ${motionControls(l, action, ico)}
+        <div class="g-figure ${physical(l.id) ? "exp-loop" + (model ? " exp-model" : "") : ""}" id="g-demo">${figure(l, v, r)}</div>
+        <div class="exp-pads">${tapping(l, v, action)}</div>
+        <div class="g-controls" role="group" aria-label="实验操作">${controls(l, v)}${action("reset", ico("rotate-ccw") + "重置", "plain g-reset", 'aria-label="恢复初始条件" title="恢复初始条件"')}</div>
+      </div>
+      <div class="exp-response">
+      <section class="g-read">
+      ${predict(l, r)}
+      <div class="g-why" id="g-why" ${r.tried || r.reveal || r.shown ? "" : "hidden"}><h3>为什么？</h3><p>${l.why}</p>
+      ${action("why", (r.why ? "收起" : "再深一步") + " · " + l.term + ico(r.why ? "chevron-up" : "chevron-down"), "g-more", "aria-expanded=" + !!r.why)}
+      ${r.why ? `<div class="g-depth"><p>${l.deep}</p><p>${l.limit}</p></div>` : ""}</div>
+      ${action("reveal", "直接看原理", "link g-skip", r.tried || r.reveal || r.shown ? "hidden" : "")}
+      ${extraTitles[l.id] ? `<div class="g-add">${action("toggleMore", extraTitles[l.id] + ico(r.extra === undefined ? "chevron-down" : "chevron-up"), "g-more", "aria-expanded=" + (r.extra !== undefined))}${r.extra === undefined ? "" : extension(l.id, l.id === "dead" ? v.wait : l.id === "phase" ? v.angle : r.extra, action, esc)}</div>` : ""}
+      ${r.shown ? problem(l, r) : action("quiz", ico("message-circle-question") + "我来解释", "g-quiz")}
+      </section>
+      ${!show && l.id === "loop" ? book.invite(g, "打开灯塔挑战") : ""}
+      </div>
     </div>
-    <section class="g-read">
-     <div class="g-kicker">${ico("compass")} ${l.i === 0 ? "第一次动手" : "试一试"}</div>
-     <h2>${l.prompt}</h2><p>${l.tryIt}</p>
-     ${predict(l, r)}
-     <div class="g-why" id="g-why" ${r.tried || r.reveal || r.shown ? "" : "hidden"}><h3>为什么？</h3><p>${l.why}</p>
-     ${action("why", (r.why ? "收起" : "再深一步") + " · " + l.term + ico(r.why ? "chevron-up" : "chevron-down"), "g-more", "aria-expanded=" + !!r.why)}
-     ${r.why ? `<div class="g-depth"><p>${l.deep}</p><p>${l.limit}</p></div>` : ""}</div>
-     ${action("reveal", "直接看原理", "link g-skip", r.tried || r.reveal || r.shown ? "hidden" : "")}
-     ${extraTitles[l.id] ? `<div class="g-add">${action("toggleMore", extraTitles[l.id] + ico(r.extra === undefined ? "chevron-down" : "chevron-up"), "g-more", "aria-expanded=" + (r.extra !== undefined))}${r.extra === undefined ? "" : extension(l.id, l.id === "dead" ? v.wait : l.id === "phase" ? v.angle : r.extra, action, esc)}</div>` : ""}
-     ${r.shown ? problem(l, r) : action("quiz", ico("message-circle-question") + "我来解释", "g-quiz")}
-    </section>
-    </div>
+    <details class="exp-more"><summary>${ico("compass")} 自由探索 · ${l.prompt}</summary><p>${l.tryIt}</p></details>
     <div class="g-link"><div><b>和毕设的关系</b>　${l.goal}</div>${action("apply", l.link + ico("arrow-up-right"), "plain")}</div>
-    ${l.chapter !== next?.chapter ? `<div class="g-challenge"><span>换个情境试试，能把原因讲出来吗？</span>${action("unit:" + l.chapter, "第 " + (l.chapter + 1) + " 单元练习", "g-test")}</div>` : ""}<div class="g-nav">${prev ? jump(prev.id, ico("arrow-left") + "上一课") : ""}<div class="g-spacer"></div>${next ? `<span>接着学　${next.short}</span>` + jump(next.id, "下一课" + ico("arrow-right"), "primary") : action("index", "回顾各课", "primary")}</div>
+    ${l.chapter !== next?.chapter ? `<div class="g-challenge"><span>换个情境试试，能把原因讲出来吗？</span>${action("unit:" + l.chapter, "第 " + (l.chapter + 1) + " 单元练习", "g-test")}</div>` : ""}
+    <div class="g-nav">${prev ? jump(prev.id, ico("arrow-left") + "上一课") : ""}<div class="g-spacer"></div>${next ? `<div class="exp-next"><small>下一课 · ${next.short}</small>${next.title}</div>` + jump(next.id, "下一课" + ico("arrow-right"), "primary") : action("index", "回顾各课", "primary")}</div>
     </div>`;
   }
   return {
     page,
+    tools,
+    stopMotion,
     pathButton,
     bridge,
     summary: () => summary(get()),
@@ -441,8 +488,29 @@ export function guideUI({
         const c = l.controls.find((t) => t.key === k),
           v = Number(el.value);
         if (!c?.values.includes(v)) return;
+        stopMotion();
         (r.settings ??= {})[k] = v;
         r.tried = true;
+        const advanced = observe(l, r, values(g));
+        if (advanced || document.querySelector(".exp-check")) {
+          const card = document.querySelector(".exp-mission");
+          card.innerHTML = book.task(l, g, state().show, model);
+          card.classList.toggle("recorded", collected(g, l));
+          if (collected(g, l))
+            document.querySelector(".exp-route").outerHTML = book.route(
+              l,
+              g,
+              state().show,
+            );
+          const total = document.querySelector("[data-found]");
+          if (total)
+            total.textContent =
+              "收录 " +
+              lessons.filter((item) => collected(g, item)).length +
+              " / " +
+              lessons.length;
+          icons();
+        }
         const prior = document.querySelector(".g-prior");
         if (prior) prior.hidden = !changedTrial(l, r);
         if (l.id === "phase" && r.extra !== undefined) {
@@ -459,6 +527,11 @@ export function guideUI({
         document.querySelector("[data-read=" + k + "]").textContent =
           v + c.unit;
         document.querySelector("#g-demo").innerHTML = display(l.id, values(g));
+        document.querySelector(".exp-pads").innerHTML = tapping(
+          l,
+          values(g),
+          action,
+        );
       }
       if (!paired) save();
     },
@@ -467,7 +540,90 @@ export function guideUI({
         l = current(g),
         r = record(g);
       let focus = null;
+      const playing = document.querySelector("#g-demo")?.dataset.playing;
+      stopMotion();
       switch (type) {
+        case "beacon": {
+          const pending = nextRepair(g);
+          let k = g.beaconAt ?? 0;
+          if (key === "go") k = +arg;
+          if (key === "resume") k = g.repair;
+          if (
+            key === "next" ||
+            (key === "start" && (!g.beacon?.[k] || g.beacon[k].solved))
+          )
+            k = pending < 0 ? 0 : pending;
+          if (!missions[k]) return false;
+          g.beaconAt = k;
+          const store = (g.beacon ??= {});
+          const t = (store[k] ??= freshMission(k));
+          store[k] = move(k, t, key, +arg);
+          if (key === "check" && t.solved) {
+            document.querySelectorAll("main .bc-invite").forEach((el) => {
+              el.querySelector("small").textContent =
+                "模拟挑战 · 已修复 " + repaired(g) + " / " + missions.length;
+              el.classList.toggle("lit", repaired(g) === missions.length);
+            });
+          }
+          if (key === "lesson") {
+            g.repair = k;
+            navigate(missions[k].lesson);
+            focus = "#g-heading";
+            break;
+          }
+          if (
+            key === "go" ||
+            key === "next" ||
+            key === "resume" ||
+            key === "start"
+          )
+            delete g.repair;
+          document.querySelector('[data-a="learn:beacon:resume"]')?.remove();
+          const keep = ["set", "turn"].includes(key);
+          const before = document.activeElement?.dataset.a;
+          modal(game(g, k, action, key));
+          const d = document.querySelector("dialog");
+          const target = keep
+            ? d.querySelector('[data-a="' + CSS.escape(before) + '"]')
+            : d.querySelector(
+                key === "check" || key === "hint"
+                  ? ".bc-feedback"
+                  : ".bc-page h3",
+              );
+          target?.focus({ preventScroll: true });
+          if (!keep) d.scrollTop = 0;
+          target?.scrollIntoView({ block: "nearest" });
+          if (!paired) save();
+          return false;
+        }
+        case "play":
+          if (!playing)
+            stopPreview = preview(l, values(g), () => figure(l, values(g), r));
+          return false;
+        case "book":
+          return modal(book.book(g));
+        case "chapter":
+          return modal(book.chapter(+key, g));
+        case "recall":
+        case "flip":
+          return modal(book.recall(g, +key, type === "flip"));
+        case "inspect":
+          return modal(book.inspect(key ? byID.get(key) : l, g));
+        case "replay": {
+          const target = g.work[key];
+          target.settings = { ...target.findings[+arg] };
+          navigate(key);
+          focus = "#g-demo";
+          break;
+        }
+        case "view":
+          model = !!+key;
+          focus = '[data-a="learn:view:' + key + '"]';
+          break;
+        case "check":
+          observe(l, r, values(g));
+          focus = ".exp-mission";
+          break;
         case "goal":
           return modal(
             `<h2>从这盏灯到你的毕设</h2><p>想让一组只能开和关的开关，拼出像波浪一样起伏的效果。先练习让灯每轮亮不同的时间，再让一块会运行程序的小芯片（STM32）精确控制时间。</p><p>接着让三组信号错开节拍，模仿三相交流的节奏。真正的逆变器能把直流变成交流。这里研究控制指令，只做低压信号的模拟和测量。</p><p>最后要回答一个问题。明明发了“开”的命令，为什么图上偶尔少了一小段？可能是命令太短，也可能是记录漏了。你要学会设计实验把两种原因分开。</p>${action("index", "查看学习顺序", "primary")}`,
@@ -659,6 +815,7 @@ export function guideUI({
           focus = '[data-a="learn:why"]';
           break;
         case "quiz":
+        case "explain":
           r.shown = true;
           focus = "#g-task";
           break;
@@ -674,14 +831,26 @@ export function guideUI({
           if (!r.correct) r.missed = true;
           focus = ".g-reason";
           break;
+        case "pad":
+        case "switch":
         case "set": {
           const c = l.controls.find((x) => x.key === key);
           if (!c || !c.values.includes(+arg)) return false;
           (r.settings ??= {})[key] = +arg;
           r.tried = true;
-          focus = c.toggle
-            ? '[data-a^="learn:set:' + key + ':"]'
-            : '[data-a="learn:set:' + key + ":" + arg + '"]';
+          observe(l, r, values(g));
+          focus =
+            type === "pad"
+              ? '[data-a="learn:pad:' +
+                key +
+                ":" +
+                (c.toggle ? Number(!+arg) : arg) +
+                '"]'
+              : type === "switch"
+                ? '[data-a^="learn:switch:' + key + ':"]'
+                : c.toggle
+                  ? '[data-a^="learn:set:' + key + ':"]'
+                  : '[data-a="learn:set:' + key + ":" + arg + '"]';
           break;
         }
         default:

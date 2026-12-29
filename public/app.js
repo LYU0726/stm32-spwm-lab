@@ -134,6 +134,7 @@ const guide = guideUI({
   ico,
   esc,
   modal: (h) => modal(h),
+  icons,
   state: () => s,
   draw,
   save,
@@ -141,7 +142,19 @@ const guide = guideUI({
   paired,
 });
 actions.learn = guide.perform;
+function setMenu(open) {
+  const nav = $("aside");
+  nav.classList.toggle("open", open);
+  const button = $('header [data-a="menu"]');
+  button?.setAttribute("aria-expanded", String(open));
+  if (open) nav.querySelector('[aria-label="关闭菜单"]').focus();
+  else button?.focus();
+}
 document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape" && $("aside.open") && !$("dialog").open) {
+    setMenu(false);
+    return;
+  }
   if (e.altKey && e.key.toLowerCase() === "w" && !$("dialog").open) {
     e.preventDefault();
     actions.learn("words");
@@ -160,6 +173,7 @@ function icons() {
   lucide.createIcons();
 }
 function draw() {
+  guide.stopMotion();
   s.ratio ??= 66;
   document.body.style.setProperty("--split", s.ratio / (100 - s.ratio) + "fr");
   document.body.className =
@@ -169,7 +183,9 @@ function draw() {
       : "") +
     (s.focus ? "focus " : "") +
     (s.show ? "show " : "") +
-    (s.layout === "单列" ? "single " : "");
+    (s.layout === "单列" ? "single " : "") +
+    (s.guide.open ? "exploring " : "") +
+    (s.quiet ? "quiet" : "");
   document.body.style.setProperty(
     "--anim",
     s.quiet ? "none" : "background .16s",
@@ -177,6 +193,9 @@ function draw() {
   $("aside").innerHTML =
     `<div class="brand"><svg viewBox="0 0 42 42" width="38"><rect width="42" height="42" rx="11" fill="#ef562e"/><path d="M6 24h7V12h9v18h8V18h6" fill="none" stroke="white" stroke-width="3.3" stroke-linejoin="round"/></svg>光轨 <small>LAB</small></div><div class="group">学习工作台</div>` +
     guide.pathButton() +
+    (s.guide.open
+      ? btn("learn:lab", ico("arrow-up-right") + "直接进实验室", "exp-lab")
+      : "") +
     pages
       .map(
         ({ title: t, icon: i, page: n }) =>
@@ -192,8 +211,25 @@ function draw() {
           ),
       )
       .join("");
+  $("aside .brand").insertAdjacentHTML(
+    "beforeend",
+    btn("menu", ico("x"), "mobile plain dismiss", 'aria-label="关闭菜单"'),
+  );
+  const menuButton = btn(
+    "menu",
+    ico("menu"),
+    "mobile",
+    'aria-label="菜单" aria-expanded="' +
+      $("aside").classList.contains("open") +
+      '"',
+  );
+  const pairLabel = "配对复习 · 仅回传笔记";
+  const place = s.guide.open
+    ? `<b class="exp-brand">光轨 <small>LAB</small></b>${paired ? '<span class="exp-pair">' + pairLabel + "</span>" : ""}`
+    : `<b>STM32</b> <span class="muted">/</span> 三相 SPWM <span class="tag">${paired ? pairLabel : "本地学习"}</span>`;
   $("header").innerHTML =
-    `<div class="row">${btn("menu", ico("menu"), "mobile", 'aria-label="菜单"')}${s.guide.open ? "零基础自学" : '<b>STM32</b> <span class="muted">/</span> 三相 SPWM'} <span class="tag">${paired ? "配对复习 · 仅回传笔记" : "本地学习"}</span></div><div class="row">${ico("cloud-check")}<span id="save">${pending ? "保存中" : esc(s.error) || "已保存"}</span> ${btn("theme", ico("sun-moon"), "plain", 'aria-label="切换明暗"')}${btn("focus", ico(s.focus ? "minimize" : "maximize"), "plain", 'aria-label="专注模式"')}</div>`;
+    `<div class="row">${menuButton}${place}</div>${s.guide.open ? guide.tools() : ""}
+    <div class="row">${ico("cloud-check")}<span id="save">${pending ? "保存中" : esc(s.error) || "已保存"}</span> ${btn("theme", ico("sun-moon"), "plain", 'aria-label="切换明暗"')}${btn("focus", ico(s.focus ? "minimize" : "maximize"), "plain", 'aria-label="专注模式"')}</div>`;
   $("main").innerHTML = s.guide.open
     ? guide.page()
     : `<div class="title"><div><div class="eyebrow">${["01　/　PWM FOUNDATION", "02　/　C WORKSHOP"][s.page] || "STM32　/　LAB 0" + (s.page + 1)}</div><h1>${pageById[s.page].title}</h1></div>${s.page === 0 ? tabs("level", ["入门", "专业", "答辩"]) : ""}</div>` +
@@ -261,7 +297,7 @@ const num = (n, d = 3) => Number(n.toFixed(d)),
 let play;
 Object.assign(actions, {
   menu() {
-    $("aside").classList.toggle("open");
+    setMenu(!$("aside.open"));
     return false;
   },
   theme() {

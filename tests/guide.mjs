@@ -8,6 +8,34 @@ import { display } from "../public/demonstrations.mjs";
 import { locate, pages } from "../public/navigation.mjs";
 import { searchWords } from "../public/words.mjs";
 const ids = new Set(lessons.map((l) => l.id));
+test("A notebook entry needs ordered observations made at valid instrument settings", () => {
+  const g = newGuide(true);
+  const lit = { on: 1, wire: 1 },
+    gap = { on: 1, wire: 0 };
+  const agrees = (findings, tried = true) =>
+    !!validGuide({ ...g, work: { loop: { tried, findings } } });
+  assert(agrees([lit, gap, lit]));
+  assert(agrees([lit]));
+  for (const bad of [
+    [gap],
+    [lit, lit],
+    [lit, gap, lit, lit],
+    [{ on: 1 }],
+    [{ ...lit, x: 0 }],
+    [null],
+    [[1, 1]],
+    [{ ...lit, on: 2 }],
+    "3",
+  ])
+    assert.equal(agrees(bad), false, JSON.stringify(bad));
+  assert.equal(agrees([lit], false), false);
+  assert(
+    !validGuide({
+      ...g,
+      work: { dead: { tried: true, findings: [{ f: 8, wait: 5 }] } },
+    }),
+  );
+});
 function* settings(controls, v = {}) {
   if (!controls.length) {
     yield v;
@@ -201,4 +229,71 @@ test("Older archives still load. Impossible progress, damaged drafts and out-of-
       false,
       JSON.stringify(broken),
     );
+});
+test("Restore rejects a beacon result without a matching circuit, elapsed time or valid experiment", () => {
+  const g = newGuide(true);
+  for (const beacon of [
+    { 0: { variant: 0, values: [0, 1], solved: true, helped: false } },
+    { 1: { variant: 0, values: [], solved: true, helped: false } },
+    { 2: { variant: 0, values: [9], solved: false, helped: false } },
+    { 4: { variant: 0, values: [10, 5], solved: true, helped: false } },
+    { 5: { variant: 0, values: [1, 1], solved: true, helped: false } },
+    { 6: {} },
+    null,
+    [],
+    false,
+  ])
+    assert.equal(!!validGuide({ ...g, beacon }), false, JSON.stringify(beacon));
+});
+test("Every lighthouse puzzle accepts the right configuration, independently of hints and order", async () => {
+  const { missions, move, freshMission, repaired } =
+    await import("../public/beacon.mjs");
+  const answers = [
+    [
+      [1, 0],
+      [0, 1],
+    ],
+    [
+      [1, 1, 0, 0, 1, 1, 0, 0],
+      [1, 1, 1, 0, 1, 1, 1, 0],
+    ],
+    [
+      [1, 1, 0, 1],
+      [1, 0, 1, 0],
+    ],
+    [
+      [120, 240],
+      [240, 120],
+    ],
+    [
+      [8, 5],
+      [10, 4],
+    ],
+    [
+      [1, 0, 1, 0],
+      [0, 1, 0, 1],
+    ],
+  ];
+  for (const [k, m] of missions.entries()) {
+    let r = freshMission(k);
+    for (const [b, answer] of answers[k].entries()) {
+      assert(!m.pass(r.values, b));
+      assert(m.pass(answer, b));
+      for (const [i, xs] of m.ranges.entries()) {
+        for (const x of xs.filter((x) => x !== answer[i])) {
+          const wrong = answer.slice();
+          wrong[i] = x;
+          assert(!m.pass(wrong, b));
+        }
+      }
+      r = move(k, r, "hint");
+      r.values = answer;
+      r = move(k, r, "check");
+      assert(r.solved && r.helped);
+      assert(validGuide({ ...newGuide(), beacon: { [k]: r } }));
+      r = move(k, r, "again");
+      assert(!r.helped && !r.solved && r.previous.solved);
+      assert.equal(repaired({ beacon: { [k]: r } }), 1);
+    }
+  }
 });

@@ -12,7 +12,7 @@ const line = (name, value, why) =>
   `<div class="g-reading" aria-live="polite" aria-atomic="true"><div>${name}</div><strong>${value}</strong><p>${why}</p></div>`;
 const sketch = (name, diagram, reading) =>
   `<div class="g-mode"><i></i>${name}<span>模拟</span></div>${diagram}${reading}`;
-function circuit({ on, wire = 1, r }) {
+function circuit({ on, wire = 1, r }, model) {
   const lit = on && wire;
   const msg = lit
     ? "灯亮了"
@@ -38,7 +38,9 @@ function circuit({ on, wire = 1, r }) {
   );
   return sketch(
     r ? "把灯换成电阻" : "电池与小灯",
-    art,
+    model
+      ? model(r ? "电阻 " + r + " 欧，" + (on ? "开关闭合" : "开关断开") : msg)
+      : art,
     r
       ? line(
           "电源 3.3 V",
@@ -51,9 +53,9 @@ function circuit({ on, wire = 1, r }) {
           lit ? "路通了" : "路没通",
           msg,
           lit
-            ? "沿箭头从电池的 + 出发，经过开关和灯，回到 −。"
+            ? "从电池的 + 出发，经过开关和灯，沿下方的线回到 −。"
             : wire
-              ? "看上方斜着的那根短线，右端还差一点才碰到。"
+              ? "看上方的开关，右端还差一点才碰到。"
               : on
                 ? "电流在下面找不到回去的路。"
                 : "上面的开关和下面的线都要接上。",
@@ -61,8 +63,8 @@ function circuit({ on, wire = 1, r }) {
   );
 }
 const examples = { loop: circuit, ohm: circuit };
-export function display(id, settings) {
-  return examples[id](settings);
+export function display(id, settings, model) {
+  return examples[id](settings, model);
 }
 import { dft } from "./math.mjs";
 Object.assign(examples, {
@@ -789,27 +791,29 @@ function strip(high, y = 162) {
   );
 }
 Object.assign(examples, {
-  ground({ red, black }) {
+  ground({ red, black }, model) {
     const diff = n((red - black) * 3.3);
     const top = red ? 57 : 195,
       bottom = black ? 57 : 195;
     return sketch(
       "把电压表接到两点",
-      svg(
-        "红笔和黑笔的落点",
-        path("M84 57V111M84 138V195M54 111H114M68 138H100", "battery") +
-          dot(84, 57, 7) +
-          dot(84, 195, 7) +
-          t(84, 36, "正极 +") +
-          t(84, 229, "负极 −") +
-          box(229, 64, 206, 122, "emptyBar") +
-          t(332, 106, "电压表") +
-          t(332, 154, diff + " V", "big mint") +
-          path(`M229 92C165 92 172 ${top} 84 ${top}`, "hotLine") +
-          path(`M229 160C183 158 132 ${bottom} 84 ${bottom}`, "whiteLine") +
-          t(194, 68, "红笔", "warm") +
-          t(194, 199, "黑笔"),
-      ),
+      model
+        ? model()
+        : svg(
+            "红笔和黑笔的落点",
+            path("M84 57V111M84 138V195M54 111H114M68 138H100", "battery") +
+              dot(84, 57, 7) +
+              dot(84, 195, 7) +
+              t(84, 36, "正极 +") +
+              t(84, 229, "负极 −") +
+              box(229, 64, 206, 122, "emptyBar") +
+              t(332, 106, "电压表") +
+              t(332, 154, diff + " V", "big mint") +
+              path(`M229 92C165 92 172 ${top} 84 ${top}`, "hotLine") +
+              path(`M229 160C183 158 132 ${bottom} 84 ${bottom}`, "whiteLine") +
+              t(194, 68, "红笔", "warm") +
+              t(194, 199, "黑笔"),
+          ),
       line(
         "红笔 − 黑笔",
         `${red * 3.3} − ${black * 3.3} = ${diff} 伏`,
